@@ -11,6 +11,7 @@ import { checkProof } from './trust'
 import {
   account,
   type Campaign,
+  type Concern,
   type Dataset,
   type Donation,
   type ID,
@@ -18,6 +19,7 @@ import {
   type LedgerKind,
   type Paise,
   type PayoutTarget,
+  type Pledge,
   type Pool,
   type Profile,
   type Proof,
@@ -374,7 +376,7 @@ export function reviewProof(ds: Dataset, ctx: Ctx, actor: Profile | null, input:
   proof.reviewerId = actor.id
   proof.reviewNote = input.note.trim()
   proof.reviewedAt = ctx.now()
-  if (!input.approve) return { released: 0 }
+  if (!input.approve) return { released: 0, pledged: 0 }
 
   const tranche = ds.tranches.find((t) => t.id === proof.trancheId)!
   const summary = summarize(ds, campaign)
@@ -394,8 +396,9 @@ export function reviewProof(ds: Dataset, ctx: Ctx, actor: Profile | null, input:
   )
   if (ds.tranches.filter((t) => t.campaignId === campaign.id).every((t) => t.status === 'released')) {
     campaign.status = 'completed'
+    return { released: tranche.amount, pledged: 0 }
   }
-  return { released: tranche.amount }
+  return { released: tranche.amount, pledged: firePledges(ds, ctx, campaign) }
 }
 
 export function verifyEnrolment(ds: Dataset, _ctx: Ctx, actor: Profile | null, input: { campaignId: ID }) {
@@ -461,4 +464,102 @@ export function updateProfile(
   must(p, 'Profile not found')
   Object.assign(p, patch)
   return p
+}
+
+/* ---------------------------------------------------------------- pledges */
+
+export const MIN_PLEDGE: Paise = 100_00 // ₹100
+
+export function createPledge(ds: Dataset, ctx: Ctx, actor: Profile | null, input: { campaignId: ID; amountPerMilestone: Paise }) {
+  must(actor && actor.role === 'donor', 'Sign in as a donor to pledge')
+  const campaign = getCampaign(ds, input.campaignId)
+  must(campaign.status === 'active', 'Campaign is not active')
+  must(Number.isInteger(input.amountPerMilestone) && input.amountPerMilestone >= MIN_PLEDGE, 'Pledges start at ₹100 per milestone')
+  // One live pledge per donor per campaign: a new one replaces the old.
+  for (const p of ds.pledges) if (p.campaignId === campaign.id && p.donorId === actor.id) p.active = false
+  const pledge: Pledge = {
+    id: ctx.id(),
+    campaignId: campaign.id,
+    donorId: actor.id,
+    amountPerMilestone: input.amountPerMilestone,
+    active: true,
+    createdAt: ctx.now(),
+  }
+  ds.pledges.push(pledge)
+  return pledge
+}
+
+export function cancelPledge(ds: Dataset, _ctx: Ctx, actor: Profile | null, input: { pledgeId: ID }) {
+  const pledge = ds.pledges.find((p) => p.id === input.pledgeId)
+  must(pledge && actor && pledge.donorId === actor.id, 'Pledge not found')
+  pledge.active = false
+}
+
+/**
+ * Called right after a milestone is released: every active pledge gives its
+ * amount (capped at what the campaign still needs). Pledged gifts are normal
+ * gifts — they go into escrow and can be matched by pools.
+ */
+function firePledges(ds: Dataset, ctx: Ctx, campaign: Campaign): Paise {
+  let total = 0
+  const pledges = ds.pledges
+    .filter((p) => p.active && p.campaignId === campaign.id)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  for (const pledge of pledges) {
+    const remaining = summarize(ds, campaign).remaining
+    if (remaining < MIN_GIFT) break
+    const donor = ds.profiles.find((p) => p.id === pledge.donorId) ?? null
+    const amount = Math.min(pledge.amountPerMilestone, remaining)
+    donate(ds, ctx, donor, { campaignId: campaign.id, amount, message: 'Milestone pledge — given automatically on unlock' })
+    total += amount
+  }
+  return total
+}
+
+/* --------------------------------------------------------------- concerns */
+
+export function raiseConcern(ds: Dataset, ctx: Ctx, actor: Profile | null, input: { campaignId: ID; trancheId?: ID | null; body: string }) {
+  const campaign = getCampaign(ds, input.campaignId)
+  must(actor, 'Sign in first')
+  must(
+    ds.donations.some((d) => d.campaignId === campaign.id && d.donorId === actor.id && !d.poolId),
+    'Only people who gave to this campaign can raise a concern',
+  )
+  must(input.body.trim().length >= 20, 'Describe the concern in a sentence or two')
+  must(
+    !ds.concerns.some((c) => c.campaignId === campaign.id && c.raisedBy === actor.id && c.status === 'open'),
+    'You already have an open concern on this campaign',
+  )
+  const concern: Concern = {
+    id: ctx.id(),
+    campaignId: campaign.id,
+    trancheId: input.trancheId ?? null,
+    raisedBy: actor.id,
+    body: input.body.trim().slice(0, 1000),
+    status: 'open',
+    resolution: '',
+    resolvedBy: null,
+    createdAt: ctx.now(),
+    resolvedAt: null,
+  }
+  ds.concerns.push(concern)
+  return concern
+}
+
+export function resolveConcern(
+  ds: Dataset,
+  ctx: Ctx,
+  actor: Profile | null,
+  input: { concernId: ID; outcome: 'dismissed' | 'upheld'; note: string },
+) {
+  must(actor && actor.role === 'verifier', 'Only verifiers can resolve concerns')
+  const concern = ds.concerns.find((c) => c.id === input.concernId)
+  must(concern, 'Concern not found')
+  must(concern.status === 'open', 'Already resolved')
+  must(input.note.trim().length > 0, 'Explain the decision publicly')
+  concern.status = input.outcome
+  concern.resolution = input.note.trim()
+  concern.resolvedBy = actor.id
+  concern.resolvedAt = ctx.now()
+  return concern
 }

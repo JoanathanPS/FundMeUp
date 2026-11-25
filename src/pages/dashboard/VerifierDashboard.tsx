@@ -1,6 +1,7 @@
 import { AlertTriangle, ExternalLink } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ConcernList } from '../../components/PledgesAndConcerns'
 import { Button, Empty, Input, Pill, Section, cx } from '../../components/ui'
 import { useData, useStore } from '../../data/store'
 import { FLAG_COPY, proofRisk } from '../../domain/trust'
@@ -134,6 +135,15 @@ export default function VerifierDashboard() {
               <ProofCard key={p.id} proof={p} />
             ))}
           </ul>
+        )}
+      </Section>
+
+      <Section title={`Open concerns (${ds.concerns.filter((c) => c.status === 'open').length})`}>
+        <p className="-mt-1 mb-4 text-sm text-ink-2">Donor questions and flags. Your answer is published on the campaign page.</p>
+        {ds.concerns.some((c) => c.status === 'open') ? (
+          <ConcernList ds={ds} concerns={ds.concerns.filter((c) => c.status === 'open').sort((a, b) => a.createdAt.localeCompare(b.createdAt))} resolvable />
+        ) : (
+          <Empty title="No open concerns" />
         )}
       </Section>
 

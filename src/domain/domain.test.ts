@@ -4,9 +4,13 @@ import { balance, summarize, summarizePool, unbalancedTxns } from './escrow'
 import { quoteMatch, recommend } from './matching'
 import {
   abandonCampaign,
+  cancelPledge,
+  createPledge,
   createPool,
   donate,
   DomainError,
+  raiseConcern,
+  resolveConcern,
   reviewProof,
   submitProof,
   type Ctx,
@@ -66,7 +70,8 @@ describe('tranches', () => {
     reviewProof(ds, ctx(), who(ds, 'Dr. Asha Varghese'), { proofId: proof.id, approve: true, note: '' })
     const after = summarize(ds, c)
     expect(after.released - before.released).toBe(42_000_00)
-    expect(before.escrow - after.escrow).toBe(42_000_00)
+    // Meera’s ₹2,000 milestone pledge refills escrow straight after the release
+    expect(before.escrow - after.escrow).toBe(42_000_00 - 2_000_00)
     expect(after.tranches[1].state).toBe('released')
     expect(after.tranches[2].state).toBe('funding')
   })
@@ -166,5 +171,45 @@ describe('trust + checks', () => {
     const recs = recommend(ds, who(ds, 'Meera Iyer'), NOW)
     expect(recs[0].reasons.length).toBeGreaterThan(0)
     expect(['Computer Science', 'Engineering']).toContain(recs[0].campaign.field)
+  })
+})
+
+describe('milestone pledges', () => {
+  it('fire automatically when a milestone is released, and can be matched', () => {
+    const ds = seed()
+    const c = bySlug(ds, 'finishing-my-cs')
+    const raisedBefore = summarize(ds, c).raised
+    const proof = ds.proofs.find((p) => p.campaignId === c.id && p.status === 'pending')!
+    const r = reviewProof(ds, ctx(), who(ds, 'Dr. Asha Varghese'), { proofId: proof.id, approve: true, note: '' })
+    expect(r.pledged).toBe(2_000_00) // Meera's pledge
+    const pledgeGift = ds.donations.find((d) => d.message.startsWith('Milestone pledge'))!
+    expect(pledgeGift.donorId).toBe(who(ds, 'Meera Iyer').id)
+    // STEM pool cap is exhausted for Ananya, so no match: raised grows by exactly the pledge
+    expect(summarize(ds, c).raised - raisedBefore).toBe(2_000_00)
+    expect(unbalancedTxns(ds.ledger)).toEqual([])
+  })
+
+  it('a new pledge replaces the donor’s old one; cancelled pledges do not fire', () => {
+    const ds = seed()
+    const c = bySlug(ds, 'finishing-my-cs')
+    const meera = who(ds, 'Meera Iyer')
+    const p = createPledge(ds, ctx(), meera, { campaignId: c.id, amountPerMilestone: 500_00 })
+    expect(ds.pledges.filter((x) => x.donorId === meera.id && x.campaignId === c.id && x.active)).toHaveLength(1)
+    cancelPledge(ds, ctx(), meera, { pledgeId: p.id })
+    const proof = ds.proofs.find((x) => x.campaignId === c.id && x.status === 'pending')!
+    expect(reviewProof(ds, ctx(), who(ds, 'Dr. Asha Varghese'), { proofId: proof.id, approve: true, note: '' }).pledged).toBe(0)
+  })
+})
+
+describe('concerns', () => {
+  it('only contributors can raise; only verifiers resolve, with a public note', () => {
+    const ds = seed()
+    const c = bySlug(ds, 'designing')
+    expect(() => raiseConcern(ds, ctx(), who(ds, 'Meera Iyer'), { campaignId: c.id, body: 'x'.repeat(30) })).toThrow(/Only people who gave/)
+    const concern = raiseConcern(ds, ctx(), who(ds, 'Rohan Mehta'), { campaignId: c.id, body: 'Could you share the studio fee schedule please?' })
+    expect(() => resolveConcern(ds, ctx(), who(ds, 'Rohan Mehta'), { concernId: concern.id, outcome: 'dismissed', note: 'ok' })).toThrow()
+    expect(() => resolveConcern(ds, ctx(), who(ds, 'Dr. Asha Varghese'), { concernId: concern.id, outcome: 'dismissed', note: '' })).toThrow()
+    resolveConcern(ds, ctx(), who(ds, 'Dr. Asha Varghese'), { concernId: concern.id, outcome: 'upheld', note: 'Asked the student to post the schedule.' })
+    expect(ds.concerns.find((x) => x.id === concern.id)!.status).toBe('upheld')
   })
 })

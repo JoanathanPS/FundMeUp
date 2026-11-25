@@ -9,9 +9,12 @@
 import {
   abandonCampaign,
   createCampaign,
+  createPledge,
   createPool,
   donate,
   postUpdate,
+  raiseConcern,
+  resolveConcern,
   reviewProof,
   submitProof,
   verifyEnrolment,
@@ -31,7 +34,7 @@ export function deterministicIds(prefix = 0) {
 }
 
 export function emptyDataset(): Dataset {
-  return { profiles: [], institutions: [], campaigns: [], tranches: [], proofs: [], donations: [], pools: [], ledger: [], updates: [] }
+  return { profiles: [], institutions: [], campaigns: [], tranches: [], proofs: [], donations: [], pools: [], ledger: [], updates: [], pledges: [], concerns: [] }
 }
 
 export function buildSeed(baseNow: Date = new Date()): Dataset {
@@ -352,6 +355,31 @@ export function buildSeed(baseNow: Date = new Date()): Dataset {
   at(34)
   abandonCampaign(ds, ctx, arjun, { campaignId: cArjun.id, reason: 'student received a state scholarship' })
 
-  void cLakshmi
+  /* ---------- milestone pledges: give automatically each time a milestone unlocks */
+  at(50)
+  createPledge(ds, ctx, meera, { campaignId: cAnanya.id, amountPerMilestone: rupees(2_000) })
+  at(40)
+  createPledge(ds, ctx, karthik, { campaignId: cLakshmi.id, amountPerMilestone: rupees(1_500) })
+
+  /* ---------- concerns: donors ask, a verifier answers in public */
+  at(92)
+  const releasedArjun = ds.tranches.find((t) => t.campaignId === cArjun.id && t.seq === 1)!
+  raiseConcern(ds, ctx, rohan, {
+    campaignId: cArjun.id,
+    trancheId: releasedArjun.id,
+    body: 'The receipt says “Sem V/VI” — was this money for semester 5 only, or both semesters?',
+  })
+  at(90)
+  resolveConcern(ds, ctx, asha, {
+    concernId: ds.concerns.at(-1)!.id,
+    outcome: 'dismissed',
+    note: 'Called the college office: the receipt template covers both semesters, but the amount paid (₹20,000) is semester 5 tuition only.',
+  })
+  at(8)
+  raiseConcern(ds, ctx, karthik, {
+    campaignId: cFaiz.id,
+    body: 'Could the college confirm the hostel portion of the first milestone? The amount looks higher than the fee schedule I found online.',
+  })
+
   return ds
 }

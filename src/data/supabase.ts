@@ -43,7 +43,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     kind: 'supabase',
 
     async load() {
-      const [profiles, institutions, campaigns, tranches, proofs, donations, pools, ledger, updates] = await Promise.all([
+      const [profiles, institutions, campaigns, tranches, proofs, donations, pools, ledger, updates, pledges, concerns] = await Promise.all([
         rows<Profile>(sb.from('profiles').select(PROFILE_COLS)),
         rows(sb.from('institutions').select('*')),
         rows(sb.from('campaigns').select('*')),
@@ -53,6 +53,8 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         rows(sb.from('pools').select('*')),
         rows(sb.from('ledger_entries').select('*').order('created_at')),
         rows(sb.from('updates').select('*')),
+        rows(sb.from('pledges').select('*')),
+        rows(sb.from('concerns').select('*')),
       ])
       return {
         profiles: profiles.map((p) => ({ ...p, email: null })),
@@ -69,6 +71,8 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         })),
         ledger: ledger.map((e: any) => ({ ...e, amount: Number(e.amount) })),
         updates,
+        pledges: pledges.map((p: any) => ({ ...p, amountPerMilestone: Number(p.amountPerMilestone) })),
+        concerns,
       } as Dataset
     },
 
@@ -162,6 +166,18 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         p_bio: patch.bio ?? null,
         p_interests: patch.interests ?? null,
       })
+    },
+    async createPledge({ campaignId, amountPerMilestone }) {
+      await rpc(sb, 'create_pledge', { p_campaign: campaignId, p_amount: amountPerMilestone })
+    },
+    async cancelPledge(pledgeId) {
+      await rpc(sb, 'cancel_pledge', { p_pledge: pledgeId })
+    },
+    async raiseConcern({ campaignId, trancheId, body }) {
+      await rpc(sb, 'raise_concern', { p_campaign: campaignId, p_tranche: trancheId ?? null, p_body: body })
+    },
+    async resolveConcern({ concernId, outcome, note }) {
+      await rpc(sb, 'resolve_concern', { p_concern: concernId, p_outcome: outcome, p_note: note })
     },
     async proofFileUrl(proof) {
       // file_ref isn't publicly readable, but the path is deterministic; storage

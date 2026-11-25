@@ -10,7 +10,7 @@ import { sha256Hex } from '../lib/hash'
 import type { Backend } from './backend'
 import { buildSeed } from './seed'
 
-const KEY = 'fundmeup.sandbox.v2'
+const KEY = 'fundmeup.sandbox.v3'
 const ME_KEY = 'fundmeup.sandbox.me'
 
 function read<T>(key: string): T | null {
@@ -129,6 +129,18 @@ export function createSandboxBackend(): Backend {
     },
     async proofFileUrl(proof) {
       return proof.fileRef
+    },
+    async createPledge(input) {
+      tx((d, a) => ops.createPledge(d, ctx, a, input))
+    },
+    async cancelPledge(pledgeId) {
+      tx((d, a) => ops.cancelPledge(d, ctx, a, { pledgeId }))
+    },
+    async raiseConcern(input) {
+      tx((d, a) => ops.raiseConcern(d, ctx, a, input))
+    },
+    async resolveConcern(input) {
+      tx((d, a) => ops.resolveConcern(d, ctx, a, input))
     },
   }
 }

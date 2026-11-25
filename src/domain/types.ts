@@ -172,6 +172,36 @@ export interface Update {
   createdAt: string
 }
 
+/**
+ * A standing, progress-triggered gift: "each time this student unlocks a
+ * milestone, give ₹X toward the next one". Recurring giving tied to proof
+ * rather than to the calendar.
+ */
+export interface Pledge {
+  id: ID
+  campaignId: ID
+  donorId: ID
+  amountPerMilestone: Paise
+  active: boolean
+  createdAt: string
+}
+
+export type ConcernStatus = 'open' | 'dismissed' | 'upheld'
+
+/** A donor flags something about a campaign; a verifier must answer it publicly. */
+export interface Concern {
+  id: ID
+  campaignId: ID
+  trancheId: ID | null
+  raisedBy: ID
+  body: string
+  status: ConcernStatus
+  resolution: string
+  resolvedBy: ID | null
+  createdAt: string
+  resolvedAt: string | null
+}
+
 /** Everything the UI reads. Backends return this; selectors derive the rest. */
 export interface Dataset {
   profiles: Profile[]
@@ -183,6 +213,8 @@ export interface Dataset {
   pools: Pool[]
   ledger: LedgerEntry[]
   updates: Update[]
+  pledges: Pledge[]
+  concerns: Concern[]
 }
 
 export const FIELDS = [

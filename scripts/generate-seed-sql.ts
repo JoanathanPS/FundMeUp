@@ -40,6 +40,8 @@ const out = [
   insert('proofs', ds.proofs),
   insert('updates', ds.updates),
   insert('ledger_entries', ds.ledger),
+  insert('pledges', ds.pledges),
+  insert('concerns', ds.concerns),
   'commit;',
 ].join('\n')
 

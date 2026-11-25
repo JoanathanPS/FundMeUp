@@ -253,4 +253,14 @@ insert into public.ledger_entries (id, txn_id, account, amount, kind, campaign_i
   ('00000000-0000-4000-8000-0000000000f0', '00000000-0000-4000-8000-0000000000ee', 'external', 42857, 'refund', '00000000-0000-4000-8000-0000000000db', null, '00000000-0000-4000-8000-0000000000e2', null, 'Refund (student received a state scholarship)', '2026-10-22T10:58:00.000Z');
 
 
+insert into public.pledges (id, campaign_id, donor_id, amount_per_milestone, active, created_at) values
+  ('00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-000000000020', '00000000-0000-4000-8000-000000000011', 200000, true, '2026-10-06T10:50:00.000Z'),
+  ('00000000-0000-4000-8000-0000000000f2', '00000000-0000-4000-8000-000000000080', '00000000-0000-4000-8000-000000000012', 150000, true, '2026-10-16T10:40:00.000Z');
+
+
+insert into public.concerns (id, campaign_id, tranche_id, raised_by, body, status, resolution, resolved_by, created_at, resolved_at) values
+  ('00000000-0000-4000-8000-0000000000f3', '00000000-0000-4000-8000-0000000000db', '00000000-0000-4000-8000-0000000000dc', '00000000-0000-4000-8000-000000000015', 'The receipt says “Sem V/VI” — was this money for semester 5 only, or both semesters?', 'dismissed', 'Called the college office: the receipt template covers both semesters, but the amount paid (₹20,000) is semester 5 tuition only.', '00000000-0000-4000-8000-000000000017', '2026-08-25T10:44:00.000Z', '2026-08-27T10:30:00.000Z'),
+  ('00000000-0000-4000-8000-0000000000f4', '00000000-0000-4000-8000-00000000005c', null, '00000000-0000-4000-8000-000000000012', 'Could the college confirm the hostel portion of the first milestone? The amount looks higher than the fee schedule I found online.', 'open', '', null, '2026-11-17T10:56:00.000Z', null);
+
+
 commit;

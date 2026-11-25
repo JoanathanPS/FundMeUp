@@ -1,6 +1,7 @@
 import { BadgeCheck, Building2, HandHeart, ShieldCheck, Sparkles, User } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { ConcernsSection, PledgeBox } from '../components/PledgesAndConcerns'
 import { TrancheBar, TrancheLegend, TrancheTimeline } from '../components/Tranches'
 import { Avatar, Button, ButtonLink, Empty, Field, Input, Pill, Section, Stat, Textarea, cx } from '../components/ui'
 import { useData, useStore } from '../data/store'
@@ -254,6 +255,7 @@ export default function CampaignPage() {
           {campaign.pledgeForward && <Pill tone="escrow">Pledged to pay it forward</Pill>}
           {campaign.status === 'completed' && <Pill tone="money">Completed</Pill>}
           {campaign.status === 'abandoned' && <Pill tone="danger">Closed early · refunded</Pill>}
+          {ds.concerns.some((c) => c.campaignId === campaign.id && c.status === 'open') && <Pill tone="review">Open concern</Pill>}
         </div>
 
         <div className="mt-8 rounded-lg border border-line bg-surface p-5">
@@ -346,6 +348,10 @@ export default function CampaignPage() {
           )}
         </Section>
 
+        <Section title={`Concerns (${ds.concerns.filter((c) => c.campaignId === campaign.id).length})`}>
+          <ConcernsSection ds={ds} campaign={campaign} />
+        </Section>
+
         <Section title="Ledger" action={<Link to="/ledger" className="text-sm text-ink-2 hover:text-ink">Whole platform →</Link>}>
           <p className="-mt-1 mb-3 text-sm text-ink-2">Every movement in and out of this campaign’s escrow account.</p>
           <div className="overflow-x-auto">
@@ -386,6 +392,7 @@ export default function CampaignPage() {
 
       <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
         <DonateBox ds={ds} campaign={campaign} summary={summary} />
+        <PledgeBox ds={ds} campaign={campaign} />
         <TrustPanel ds={ds} campaign={campaign} />
         <VerifierTools campaign={campaign} />
       </aside>

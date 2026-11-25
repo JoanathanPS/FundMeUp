@@ -52,6 +52,7 @@ function Interests({ me }: { me: Profile }) {
 
 export default function DonorDashboard({ me }: { me: Profile }) {
   const ds = useData()
+  const { run } = useStore()
   const gifts = ds.donations.filter((d) => d.donorId === me.id && !d.poolId)
   const giftIds = new Set(gifts.map((g) => g.id))
   const matchesForMe = ds.donations.filter((d) => d.matchOf && giftIds.has(d.matchOf))
@@ -154,6 +155,34 @@ export default function DonorDashboard({ me }: { me: Profile }) {
               )
             })}
           </ul>
+        )}
+      </Section>
+
+      <Section title="Milestone pledges">
+        <p className="-mt-1 mb-4 text-sm text-ink-2">These give automatically each time the student unlocks a milestone.</p>
+        {ds.pledges.some((p) => p.donorId === me.id && p.active) ? (
+          <ul className="divide-y divide-line text-sm">
+            {ds.pledges
+              .filter((p) => p.donorId === me.id && p.active)
+              .map((p) => {
+                const c = ds.campaigns.find((x) => x.id === p.campaignId)!
+                const fired = ds.donations.filter((d) => d.donorId === me.id && d.campaignId === c.id && d.message.startsWith('Milestone pledge'))
+                return (
+                  <li key={p.id} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 py-3">
+                    <Link to={`/c/${c.slug}`} className="flex-1 font-medium hover:underline">
+                      {c.title}
+                    </Link>
+                    <span className="tabular">{inr(p.amountPerMilestone)} per milestone</span>
+                    <span className="text-ink-3">fired {fired.length}×</span>
+                    <button className="text-ink-2 underline underline-offset-2 hover:text-danger" onClick={() => run((b) => b.cancelPledge(p.id), 'Pledge cancelled')}>
+                      Cancel
+                    </button>
+                  </li>
+                )
+              })}
+          </ul>
+        ) : (
+          <Empty title="No pledges yet">Open any active campaign and choose “Back every milestone”.</Empty>
         )}
       </Section>
 

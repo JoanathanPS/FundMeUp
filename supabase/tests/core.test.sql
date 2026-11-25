@@ -104,7 +104,11 @@ begin
   before := public.account_balance('escrow:' || cid);
   released := public.review_proof((select id from public.proofs where campaign_id = cid and status = 'pending'), true, 'ok');
   if released <> 4200000 then raise exception 'released %', released; end if;
-  if before - public.account_balance('escrow:' || cid) <> 4200000 then raise exception 'escrow not debited'; end if;
+  -- Meera's ₹2,000 milestone pledge fires right after the release and refills escrow.
+  if before - public.account_balance('escrow:' || cid) <> 4000000 then raise exception 'escrow not debited / pledge not fired'; end if;
+  if not exists (select 1 from public.donations where campaign_id = cid and message like 'Milestone pledge%' and amount = 200000) then
+    raise exception 'pledge gift missing';
+  end if;
   if public.account_balance('payout:' || cid) <> 8400000 then raise exception 'payout wrong'; end if;
 end $$;
 
@@ -147,3 +151,22 @@ do $$ begin
     raise exception 'unbalanced txn after tests';
   end if;
 end $$;
+
+-- 9. Concerns: only contributors raise; only verifiers resolve.
+set role authenticated;
+set request.jwt.claim.sub = '10000000-0000-4000-8000-000000000002'; -- Meera
+do $$ begin
+  begin
+    perform public.raise_concern((select id from public.campaigns where slug like 'designing%'), null, 'I never gave here but want to complain anyway.');
+    raise exception 'non-contributor raised a concern';
+  exception when raise_exception then
+    if sqlerrm = 'non-contributor raised a concern' then raise; end if;
+  end;
+  perform public.raise_concern((select id from public.campaigns where slug like 'finishing-my-cs%'), null, 'Could you post the semester 4 marksheet as well please?');
+end $$;
+set request.jwt.claim.sub = '10000000-0000-4000-8000-000000000001'; -- Asha
+do $$ begin
+  perform public.resolve_concern((select id from public.concerns where body like 'Could you post%'), 'upheld', 'Asked Ananya to post it.');
+  if (select status from public.concerns where body like 'Could you post%') <> 'upheld' then raise exception 'not resolved'; end if;
+end $$;
+reset role;

@@ -32,6 +32,7 @@ alter default privileges in schema public grant all on tables to anon, authentic
 SQL
 
 "${PSQL[@]}" -f supabase/migrations/20261125000001_core.sql
+"${PSQL[@]}" -f supabase/migrations/20261125000003_pledges_concerns.sql
 SEED_NOW=2026-11-25T12:00:00Z npx vite-node scripts/generate-seed-sql.ts > "$DIR/seed.sql"
 "${PSQL[@]}" -f "$DIR/seed.sql"
 

@@ -198,11 +198,25 @@ export default function HowItWorks() {
         </div>
       </Section>
 
+      <Section title="7. Milestone pledges and concerns">
+        <div className="space-y-3 text-[0.95rem] leading-relaxed text-ink-2">
+          <p>
+            <strong className="text-ink">Milestone pledges</strong> are recurring gifts triggered by progress instead of a calendar: “give ₹1,000
+            every time this student unlocks a milestone”. When a verifier approves a release, each active pledge becomes an ordinary gift
+            (escrowed, matchable, refundable) in the same database transaction, capped at what the campaign still needs.
+          </p>
+          <p>
+            <strong className="text-ink">Concerns</strong> let anyone who gave ask a question or flag a problem about a campaign or a specific
+            milestone. A verifier must answer publicly — the answer sits on the campaign page next to the question.
+          </p>
+        </div>
+      </Section>
+
       <Section title="What’s not real yet">
         <ul className="list-disc space-y-1.5 pl-5 text-[0.95rem] text-ink-2">
           <li>Payments are in test mode. In production, the database’s donate function is called by a payment webhook after capture.</li>
           <li>Payouts are ledger entries; wiring them to bank transfers to institutions is the next step.</li>
-          <li>Disputes (donors flagging a release) and recurring gifts are designed but not built.</li>
+          <li>Institution identity relies on email domains and a manual check; there’s no registry integration.</li>
         </ul>
       </Section>
     </>

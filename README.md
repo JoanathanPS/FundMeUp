@@ -60,6 +60,8 @@ sequenceDiagram
 - **Pro-rata refunds.** When a campaign closes, everything left in escrow is refunded with `floor(escrow × share)`, and the rounding remainder goes to the largest contribution so escrow lands on exactly ₹0. Matched money goes back into its pool to match someone else.
 - **Explainable recommendations.** "For you" ranks campaigns by interest match, momentum toward the next unlock, and trust. Every rank comes with its reasons.
 - **Story coach.** A rubric runs instantly in the browser. An optional LLM editor (`api/coach.ts`, Gemini) is used when a key is configured.
+- **Milestone pledges.** Recurring giving tied to progress rather than the calendar: "give ₹1,000 each time this student unlocks a milestone." Pledges fire inside the same database transaction as the release.
+- **Concerns.** Anyone who gave can flag a campaign or a specific milestone. A verifier must answer publicly, on the campaign page.
 - **Pay-it-forward pledge.** Students can make a non-binding promise to fund a future student once they're earning.
 - **Donor portfolio.** Shows your share of what's been released, what's in escrow and what's been refunded, plus a downloadable CSV statement.
 
@@ -96,7 +98,7 @@ All derived numbers (raised, escrow, trust, tranche state) are computed by the s
 
 ### Data model
 
-`profiles`, `institutions`, `campaigns` → `tranches` → `proofs`, `donations` (a pool match is a donation row with `pool_id` and `match_of`), `pools`, `updates`, and `ledger_entries (txn_id, account, amount, kind, …)`.
+`profiles`, `institutions`, `campaigns` → `tranches` → `proofs`, `donations` (a pool match is a donation row with `pool_id` and `match_of`), `pools`, `pledges`, `concerns`, `updates`, and `ledger_entries (txn_id, account, amount, kind, …)`.
 
 The ledger accounts are:
 - `external`: the payment rail
@@ -135,7 +137,7 @@ What works: the full loop, in both backends. A student creates a campaign; donor
 Not built yet:
 - **Real payments.** Gifts are in test mode. In production, `donate()` should be called by the payment provider's webhook (Razorpay or Stripe) with the service role after capture, and revoked from `anon`.
 - **Bank payouts.** Payouts are ledger entries; wiring them to institution bank transfers is next.
-- **Disputes and recurring gifts.** Designed, not implemented.
+- **Institution registry.** Institution identity relies on email domains plus a manual verifier check.
 
 All people and institutions in the seed data are fictional.
 

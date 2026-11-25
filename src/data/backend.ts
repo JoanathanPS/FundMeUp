@@ -46,4 +46,8 @@ export interface Backend {
   postUpdate(input: { campaignId: ID; body: string; trancheId?: ID | null }): Promise<void>
   updateProfile(patch: Partial<Pick<Profile, 'displayName' | 'bio' | 'interests'>>): Promise<void>
   proofFileUrl(proof: Proof): Promise<string | null>
+  createPledge(input: { campaignId: ID; amountPerMilestone: Paise }): Promise<void>
+  cancelPledge(pledgeId: ID): Promise<void>
+  raiseConcern(input: { campaignId: ID; trancheId?: ID | null; body: string }): Promise<void>
+  resolveConcern(input: { concernId: ID; outcome: 'dismissed' | 'upheld'; note: string }): Promise<void>
 }
