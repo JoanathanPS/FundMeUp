@@ -1,93 +1,144 @@
-<h1 align="center">FundMeUp 🎓💸</h1>
-<p align="center"><i>Web3-powered scholarships connecting students with global donors — fast, transparent, and borderless.</i></p>
+# FundMeUp
 
+**Crowdfunding for education where the money unlocks with progress.**
 
-<!-- Screenshots Section -->
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/c3060e27-4da5-42bf-95f1-c2c383919a10" width="85%" alt="FundMeUp Home Page"/>
-  <br/><br/>
-  <img src="https://github.com/user-attachments/assets/4e279e80-2333-4654-84ac-65af004ef8b1" width="85%" alt="Student Scholarship Profile"/>
-</p>
----
+Gifts to a student don't go to the student up front. They sit in escrow, split into milestones: semester fees, an exam, a laptop. A milestone is released only after the student uploads proof and a verifier approves it, and usually it's paid straight to the college's fee account. If the student stops, or wins another scholarship, whatever is still in escrow is refunded pro-rata to the people and matching pools who gave it.
 
-FundMeUp is a modern, user-friendly platform that reimagines how scholarships are funded.
-
-Instead of relying on banks or institutions, FundMeUp enables **direct donor-to-student support using crypto**, eliminating fees, delays, middlemen, and borders.  
-This project is built to showcase **frontend craftsmanship**, **product design**, and a **meaningful Web3 use case** for my portfolio.
-
----
-## Deployed in Vercel for demo purposes  
-👉 **https://fundmeup.joanathan.in/**
+Live demo: **https://fundmeup.joanathan.in** (runs in sandbox mode; pick any student, donor or verifier from the bar at the top).
 
 ---
 
-## 🌍 The Idea  
-Education transforms lives — but access to scholarships is often restricted by geography, financial limitations, or bureaucracy.
+## Why this exists
 
-FundMeUp makes global scholarship funding simple by allowing:
+Most education crowdfunding works like this: a donor sends money, the student receives a lump sum, and the donor hopes for the best. That's fine for an emergency. It's a poor fit for a degree, which is a multi-year commitment that can change halfway through. FundMeUp makes three trust guarantees:
 
-- **Students** to apply for scholarships  
-- **Donors** to directly support verified students  
-- **Crypto-based transactions** that are fast, transparent, and borderless  
+| | Typical crowdfunding | FundMeUp |
+|---|---|---|
+| When money moves | All at once | One milestone at a time, after proof |
+| If the student drops out | Money is gone | Unreleased money is refunded pro-rata |
+| Where it's paid | A personal account | Usually the college's fee account |
+| What a donor can check | A progress bar | Every rupee, on a public double-entry ledger |
 
-**Goal:** Empower students worldwide with accessible education funding.
+## How a gift moves
 
----
+```mermaid
+sequenceDiagram
+    actor D as Donor
+    participant E as escrow:campaign
+    participant P as pool:sponsor
+    actor S as Student
+    actor V as Verifier
+    participant O as payout:campaign
+    D->>E: gift ₹3,000
+    P->>E: match ₹3,000 (pool rules: field, state, ratio, cap)
+    Note over E: milestone 1 fully covered → "ready"
+    S->>V: upload fee receipt (SHA-256 fingerprinted, auto-checked)
+    V->>O: approve → exactly the milestone amount moves escrow → payout
+    Note over E,O: if the campaign closes early:<br/>escrow → donors / pools, pro-rata
+```
 
-## 🎯 What Users Can Do
+## Features
 
-### 👨‍🎓 Students
-- Create scholarship applications  
-- Share their story and needs  
-- Receive funds instantly via crypto  
-- Track contributions  
+- **Milestone escrow.** Money fills milestones strictly in order. A milestone's state (`funding → ready → in review → released`) is *derived* from the ledger, never stored, so the UI can't disagree with the money.
+- **Double-entry ledger.** Every movement is a transaction whose legs sum to zero. In Postgres, a deferred constraint trigger rejects unbalanced transactions at commit, and the table is append-only. The public `/ledger` page re-runs the balance check in your browser.
+- **Matching pools.** Sponsors fund a pool with rules (fields, states, ratio, per-student cap). Each gift is matched by the most generous qualifying pool: `floor(min(gift × ratio, cap left, pool balance, goal left))`.
+- **Proof checks before a human looks.** These checks run on every upload:
+  - a duplicate-file check, comparing the SHA-256 against every earlier proof
+  - an amount mismatch of more than 10%
+  - an unexpected file type
+  - a suspiciously tiny file
 
-### 💼 Donors
-- Browse student applications  
-- Support causes they care about  
-- Send funds with zero banking fees  
-- Know 100% of their contribution reaches the student  
+  High-risk proofs go to the top of the verifier queue.
+- **Transparent trust score (0–100).** It's a sum of five checkable signals:
+  - account email on the college's domain (+25)
+  - enrolment document reviewed (+25)
+  - payout direct to the institution (+15)
+  - proof approval rate (+25)
+  - a recent update (+10)
 
-### 🔐 Why Crypto?  
-- No international transfer fees  
-- No institutional gatekeeping  
-- Faster & borderless  
-- Trustless & transparent  
+  No hidden model.
+- **Pro-rata refunds.** When a campaign closes, everything left in escrow is refunded with `floor(escrow × share)`, and the rounding remainder goes to the largest contribution so escrow lands on exactly ₹0. Matched money goes back into its pool to match someone else.
+- **Explainable recommendations.** "For you" ranks campaigns by interest match, momentum toward the next unlock, and trust. Every rank comes with its reasons.
+- **Story coach.** A rubric runs instantly in the browser. An optional LLM editor (`api/coach.ts`, Gemini) is used when a key is configured.
+- **Pay-it-forward pledge.** Students can make a non-binding promise to fund a future student once they're earning.
+- **Donor portfolio.** Shows your share of what's been released, what's in escrow and what's been refunded, plus a downloadable CSV statement.
 
----
+## Architecture
 
-## 🧩 Tech Stack 
-- **Next.js / React** – Frontend framework  
-- **TailwindCSS** – Styling  
-- **Web3 (concept / integration)** – Crypto-based funding  
-- **Vercel** – Deployment  
+```
+src/
+  domain/        pure TypeScript: the rules (no React, no I/O)
+    types.ts       data model — all money is integer paise
+    escrow.ts      balances, tranche states, campaign/pool summaries
+    operations.ts  donate, createCampaign, submitProof, reviewProof, abandon, createPool…
+    matching.ts    pool quotes + explainable recommendations
+    trust.ts       trust score + automated proof checks
+    coach.ts       story rubric
+  data/
+    backend.ts     the one interface the UI talks to
+    sandbox.ts     in-browser backend: runs domain/operations.ts on seeded data
+    supabase.ts    Supabase backend: reads tables, writes via RPC
+    seed.ts        seed built by *running the real operations* (so it always balances)
+  pages/ components/   React UI
+supabase/
+  migrations/      schema, RLS, SECURITY DEFINER functions mirroring operations.ts
+  seed.sql         generated from src/data/seed.ts
+  tests/           SQL behaviour tests
+api/coach.ts       optional Vercel function (LLM story feedback)
+```
 
----
+**Two backends, one set of rules.** The UI depends only on `Backend`. With no Supabase environment variables set, the app runs the **sandbox**: the domain functions run against a seeded dataset kept in your browser, so anyone can play every role end to end. With `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set, it uses **Supabase**:
+- tables are world-readable through RLS (transparency is the product), but no table is directly writable
+- every write is an RPC into a `SECURITY DEFINER` function that re-checks who the caller is
+- `SELECT … FOR UPDATE` row locks serialise concurrent gifts, so caps and goals can't be raced past
 
-## 🎯 Why I Built This  
-FundMeUp reflects my passion for building digital products that:
+All derived numbers (raised, escrow, trust, tranche state) are computed by the same TypeScript functions for both backends.
 
-- Solve real human problems  
-- Use modern technology with intention  
-- Deliver polished, intuitive user experiences  
-- Communicate ideas clearly to real users  
+### Data model
 
----
+`profiles`, `institutions`, `campaigns` → `tranches` → `proofs`, `donations` (a pool match is a donation row with `pool_id` and `match_of`), `pools`, `updates`, and `ledger_entries (txn_id, account, amount, kind, …)`.
 
-## 📸 Here's a PPT to understand it better
-<p align="center">
-  <a href="https://www.canva.com/design/DAG3KmU4-e4/PUzpvcIcgm4Lu9zw5zsC5Q/view?utm_content=DAG3KmU4-e4&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=h1807563433">
-    <strong>📽️ View the FundMeUp Pitch Deck (Canva)</strong>
-  </a>
-</p>
+The ledger accounts are:
+- `external`: the payment rail
+- `escrow:<campaign>`
+- `payout:<campaign>`
+- `pool:<pool>`
 
+## Run it
 
+```bash
+npm install
+npm run dev          # http://localhost:5173 — sandbox mode, no setup
+```
 
+Tests:
 
+```bash
+npm test             # domain rules (Vitest)
+npm run db:test      # boots a throwaway Postgres 16, applies the migration + seed, runs supabase/tests
+npm run typecheck
+```
 
+### Connect Supabase
 
-## ⭐ Support the Project  
-If this project resonates with you, consider starring the repository:
+1. Apply `supabase/migrations/*` (`supabase db push`, or paste them into the SQL editor), then `supabase/seed.sql`.
+2. Copy `.env.example` to `.env` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+3. Turn on email (magic link) auth. Promote a verifier with `update profiles set role = 'verifier' where email = '…'`.
+4. Optional: set `GEMINI_API_KEY` on Vercel to enable the AI story editor.
 
+Regenerate the seed after changing `src/data/seed.ts` with `npm run db:seed-sql`.
 
+## Status
 
+What works: the full loop, in both backends. A student creates a campaign; donors give and pools match; the student submits proof; a verifier approves and the milestone is released; or the campaign closes and escrow is refunded.
+
+Not built yet:
+- **Real payments.** Gifts are in test mode. In production, `donate()` should be called by the payment provider's webhook (Razorpay or Stripe) with the service role after capture, and revoked from `anon`.
+- **Bank payouts.** Payouts are ledger entries; wiring them to institution bank transfers is next.
+- **Disputes and recurring gifts.** Designed, not implemented.
+
+All people and institutions in the seed data are fictional.
+
+## License
+
+MIT

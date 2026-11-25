@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colour tokens as RGB channels so Tailwind can apply opacity. */
+:root {
+  --paper: 246 244 238;
+  --surface: 255 255 255;
+  --ink: 22 24 26;
+  --ink-2: 74 79 85;
+  --ink-3: 128 133 139;
+  --line: 227 223 213;
+  --line-2: 207 201 189;
+  --money: 30 107 79;       /* released */
+  --money-soft: 221 237 229;
+  --escrow: 47 74 138;      /* held in escrow */
+  --escrow-soft: 225 231 244;
+  --review: 168 106 18;     /* waiting on a verifier */
+  --review-soft: 246 235 214;
+  --danger: 179 64 47;
+  --danger-soft: 246 225 220;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: 18 19 20;
+    --surface: 26 28 30;
+    --ink: 236 234 228;
+    --ink-2: 169 173 178;
+    --ink-3: 120 125 131;
+    --line: 42 45 48;
+    --line-2: 58 62 66;
+    --money: 95 191 149;
+    --money-soft: 24 48 38;
+    --escrow: 142 166 230;
+    --escrow-soft: 28 37 64;
+    --review: 224 168 74;
+    --review-soft: 58 44 18;
+    --danger: 229 124 105;
+    --danger-soft: 58 29 24;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --paper: 18 19 20;
+  --surface: 26 28 30;
+  --ink: 236 234 228;
+  --ink-2: 169 173 178;
+  --ink-3: 120 125 131;
+  --line: 42 45 48;
+  --line-2: 58 62 66;
+  --money: 95 191 149;
+  --money-soft: 24 48 38;
+  --escrow: 142 166 230;
+  --escrow-soft: 28 37 64;
+  --review: 224 168 74;
+  --review-soft: 58 44 18;
+  --danger: 229 124 105;
+  --danger-soft: 58 29 24;
+  color-scheme: dark;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: 'ss01';
+  }
+  h1, h2, h3 { @apply font-serif tracking-tight; font-optical-sizing: auto; }
+  ::selection { background: rgb(var(--escrow) / 0.2); }
+  :focus-visible { outline: 2px solid rgb(var(--escrow)); outline-offset: 2px; border-radius: 4px; }
+}
+
+@layer utilities {
+  .tabular { font-variant-numeric: tabular-nums; }
+  /* diagonal hatch for "in review" segments */
+  .hatch {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgb(var(--review) / 0.55) 0 3px,
+      rgb(var(--review) / 0.2) 3px 6px
+    );
+  }
+}
