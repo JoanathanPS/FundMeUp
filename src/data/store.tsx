@@ -4,10 +4,16 @@ import type { Backend } from './backend'
 import { createSandboxBackend } from './sandbox'
 import { createSupabaseBackend } from './supabase'
 
+/**
+ * Supabase is opt-in (VITE_BACKEND=supabase) so that leftover Supabase
+ * variables on a deployment can't silently point the app at a database that
+ * doesn't have this schema. Everything else runs the in-browser sandbox.
+ */
 function pickBackend(): Backend {
   const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
-  return url && key ? createSupabaseBackend(url, key) : createSandboxBackend()
+  const wantSupabase = import.meta.env.VITE_BACKEND === 'supabase'
+  return wantSupabase && url && key ? createSupabaseBackend(url, key) : createSandboxBackend()
 }
 
 interface Toast {

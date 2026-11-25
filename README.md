@@ -89,7 +89,7 @@ supabase/
 api/coach.ts       optional Vercel function (LLM story feedback)
 ```
 
-**Two backends, one set of rules.** The UI depends only on `Backend`. With no Supabase environment variables set, the app runs the **sandbox**: the domain functions run against a seeded dataset kept in your browser, so anyone can play every role end to end. With `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set, it uses **Supabase**:
+**Two backends, one set of rules.** The UI depends only on `Backend`. By default the app runs the **sandbox**: the domain functions run against a seeded dataset kept in your browser, so anyone can play every role end to end. With `VITE_BACKEND=supabase` plus `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, it uses **Supabase**:
 - tables are world-readable through RLS (transparency is the product), but no table is directly writable
 - every write is an RPC into a `SECURITY DEFINER` function that re-checks who the caller is
 - `SELECT … FOR UPDATE` row locks serialise concurrent gifts, so caps and goals can't be raced past
@@ -124,7 +124,7 @@ npm run typecheck
 ### Connect Supabase
 
 1. Apply `supabase/migrations/*` (`supabase db push`, or paste them into the SQL editor), then `supabase/seed.sql`.
-2. Copy `.env.example` to `.env` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+2. Copy `.env.example` to `.env` and set `VITE_BACKEND=supabase`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 3. Turn on email (magic link) auth. Promote a verifier with `update profiles set role = 'verifier' where email = '…'`.
 4. Optional: set `GEMINI_API_KEY` on Vercel to enable the AI story editor.
 
