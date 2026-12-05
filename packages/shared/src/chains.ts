@@ -19,9 +19,9 @@ export const deployments: Record<number, Deployment> = {
   },
   [baseSepolia.id]: {
     chain: baseSepolia,
-    identity: "0x0000000000000000000000000000000000000000",
-    fundMeUp: "0x0000000000000000000000000000000000000000",
-    startBlock: 0n,
+    identity: "0xd5a12f4670c7D7817fA0505200A396b2a0BB3870",
+    fundMeUp: "0xcAa57442E2281bcfcc59b22FD00EF2e977346260",
+    startBlock: 67774019n,
     explorer: "https://sepolia.basescan.org",
   },
 };
