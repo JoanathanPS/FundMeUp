@@ -166,7 +166,9 @@ Resume-worthy pieces:
 - Design system v2 (from the Team Slackly Canva poster the user supplied; v1 "fee receipt / blue+violet" look is retired):
   light: white #ffffff, ink #121110, poster gold #d9a84e (fills/buttons/big type), deep gold #8c6418 (small gold text);
   dark: #0e0d0b, ink #f2ede3, gold #e0b25a. Theme toggle in topbar (data-theme on <html>, localStorage `fmu-theme`).
-  Fonts: League Spartan (FUND/UP + UI) and Playfair Display (the serif "ME", wordmark "Me", signatures).
+  Fonts: poster uses Horizon (FUND/UP), The Seasons (ME), Inter (tagline). Horizon + The Seasons are
+  commercial (Canva-licensed, not web-embeddable), so web uses Archivo at font-stretch 125% (Horizon), Playfair
+  Display upright (The Seasons), Inter for body/UI. Swap in real font files if the user buys web licenses.
   Logo: gold mortarboard on ink tile + wordmark Fund<em>Me</em>Up. NOT YET APPROVED by the user (awaiting sign-off).
   Home = pinned scroll story: poster hero (FUND / ME / U-P + SVG cap) -> cap thrown on scroll -> pitch; "How a gift
   travels" steps drive a live specimen's jars (fund/in review/released); bookend where the cap falls back down.
