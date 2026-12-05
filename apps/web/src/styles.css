@@ -199,7 +199,6 @@ footer.site ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4p
 }
 .jar.submitted { border-style: dashed; }
 .jar .cap { position: absolute; top: 8px; left: 10px; right: 10px; font-size: var(--t-0); color: var(--ink-2); font-weight: 600; display: flex; justify-content: space-between; gap: 6px; z-index: 1; }
-.jar.released .cap { color: #fff; mix-blend-mode: normal; }
 .jar-labels { display: flex; gap: 6px; margin-top: 10px; }
 .jar-labels > div { min-width: 0; font-size: var(--t-0); line-height: 1.35; }
 .jar-labels strong { display: block; font-size: var(--t-1); font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
