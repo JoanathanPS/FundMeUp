@@ -9,7 +9,7 @@ import { Cap } from "../components/Cap";
 import { Milestones } from "../components/Milestones";
 import { Ledger } from "../components/Ledger";
 import { ScholarshipRow } from "../components/ScholarshipRow";
-import { UnderTheHood } from "../components/UnderTheHood";
+import { AuthorNote, UnderTheHood } from "../components/UnderTheHood";
 
 export default function Home() {
   const list = useQuery({ queryKey: ["scholarships"], queryFn: () => api.scholarships() });
@@ -82,6 +82,7 @@ export default function Home() {
 
       <UnderTheHood />
       <CapsOff tryHref={tryHref} />
+      <AuthorNote />
     </>
   );
 }

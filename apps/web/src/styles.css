@@ -558,7 +558,8 @@ details.review[open] { padding-bottom: 16px; }
 /* credits and the author's note: small and quiet, a letter at the end of the book */
 .credits { margin: 72px auto 0; max-width: 40rem; display: grid; gap: 6px; font-size: var(--t-1); line-height: 1.65; color: var(--ink-2); }
 .credits h3 { font-size: var(--t-2); font-weight: 700; color: var(--ink); }
-.note { margin: 48px auto 0; max-width: 40rem; display: grid; gap: 14px; }
+.note-wrap { padding-bottom: 8px; }
+.note { margin: clamp(56px, 8vw, 96px) auto 0; max-width: 40rem; display: grid; gap: 14px; }
 .note-label { font: 600 .74rem/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--money-text); padding-bottom: 14px; position: relative; }
 .note-label::after { content: ""; position: absolute; left: 0; bottom: 0; width: 44px; height: 1.5px; background: var(--money); }
 .note p { font-size: var(--t-2); line-height: 1.75; color: var(--ink); }
