@@ -15,6 +15,8 @@ const schema = z.object({
   /** Read requests trigger an indexer pass at most this often (ms). */
   SYNC_INTERVAL_MS: z.coerce.number().default(4000),
   DEMO_ACTIONS_PER_HOUR: z.coerce.number().default(20),
+  /** Enables POST /api/admin/seed when set. */
+  ADMIN_TOKEN: z.string().min(24).optional(),
   NODE_ENV: z.string().default("development"),
 });
 

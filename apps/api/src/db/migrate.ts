@@ -3,11 +3,27 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { sql } from "./client";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+// The Vercel bundle inlines schema.sql at build time (esbuild `define`); locally it is read from disk.
+declare const __SCHEMA_SQL__: string | undefined;
+
+function schemaText() {
+  if (typeof __SCHEMA_SQL__ === "string") return __SCHEMA_SQL__;
+  return readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "schema.sql"), "utf8");
+}
 
 /** Idempotent: every statement uses `if not exists`. */
 export async function migrate() {
-  await sql.unsafe(readFileSync(path.join(here, "schema.sql"), "utf8"));
+  await sql.unsafe(schemaText());
+}
+
+let ready: Promise<void> | undefined;
+/** Run the migration once per process (e.g. per serverless instance). Retries after a failure. */
+export function ensureSchema() {
+  ready ??= migrate().catch((e) => {
+    ready = undefined;
+    throw e;
+  });
+  return ready;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
