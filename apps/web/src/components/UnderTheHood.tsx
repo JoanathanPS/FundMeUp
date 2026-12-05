@@ -58,12 +58,17 @@ export function UnderTheHood() {
       </section>
 
       <section className="credits">
-        <h2>Team Slackly</h2>
-        <p className="muted">FundMeUp was first built by Team Slackly at a hackathon. The rebuild is by Joanathan Packia Singh, who led the original.</p>
+        <h3>Team Slackly</h3>
+        <p>
+          FundMeUp was first built by Team Slackly at a hackathon. The rebuild is by Joanathan Packia Singh, who led the
+          original. The hackathon version still runs at{" "}
+          <a href="https://fundmeup.vercel.app" target="_blank" rel="noreferrer">fundmeup.vercel.app</a>, and its code lives
+          on the <a href="https://github.com/JoanathanPS/FundMeUp/tree/v1-hackathon" target="_blank" rel="noreferrer">v1-hackathon branch</a>.
+        </p>
       </section>
 
-      <section id="note" className="note">
-        <h2>The author's note</h2>
+      <section id="note" className="note" aria-labelledby="note-title">
+        <h3 id="note-title" className="note-label">The author's note</h3>
         <p>
           FundMeUp started at a hackathon with Team Slackly. The question was simple: when you pay toward a student's
           education, why does the money vanish the moment it leaves your account? We wanted a gift that moves only when the
@@ -75,8 +80,10 @@ export function UnderTheHood() {
           is real, every release is public, and the contract does exactly what it says. FundMeUp is my case for what
           education funding could look like once the rails exist.
         </p>
-        <p className="sig">Joanathan</p>
-        <a className="btn ghost" href="https://www.joanathan.in/" target="_blank" rel="noreferrer">Read my résumé</a>
+        <div className="note-sign">
+          <span className="sig">Joanathan</span>
+          <a href="https://www.joanathan.in/" target="_blank" rel="noreferrer">Read my résumé →</a>
+        </div>
       </section>
     </section>
   );

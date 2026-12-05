@@ -555,6 +555,16 @@ details.review[open] { padding-bottom: 16px; }
 /* under the hood (last chapter of home) */
 .about { padding-top: clamp(56px, 8vw, 110px); padding-bottom: 24px; scroll-margin-top: 72px; }
 .note { scroll-margin-top: 80px; }
+/* credits and the author's note: small and quiet, a letter at the end of the book */
+.credits { margin: 72px auto 0; max-width: 40rem; display: grid; gap: 6px; font-size: var(--t-1); line-height: 1.65; color: var(--ink-2); }
+.credits h3 { font-size: var(--t-2); font-weight: 700; color: var(--ink); }
+.note { margin: 48px auto 0; max-width: 40rem; display: grid; gap: 14px; }
+.note-label { font: 600 .74rem/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--money-text); padding-bottom: 14px; position: relative; }
+.note-label::after { content: ""; position: absolute; left: 0; bottom: 0; width: 44px; height: 1.5px; background: var(--money); }
+.note p { font-size: var(--t-2); line-height: 1.75; color: var(--ink); }
+.note-sign { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; margin-top: 4px; }
+.note-sign .sig { font: italic 500 1.6rem/1 var(--serif); color: var(--ink); }
+.note-sign a { font-size: var(--t-1); color: var(--money-text); }
 .arch { display: grid; grid-template-columns: 1fr auto 1.2fr auto 1fr; gap: 14px; align-items: center; }
 .arch-col { display: grid; gap: 10px; }
 .arch-box { border: 1.5px solid var(--ink); border-radius: var(--r-md); background: var(--sheet); padding: 14px 16px; display: grid; gap: 4px; font-size: var(--t-1); }
@@ -571,8 +581,3 @@ details.review[open] { padding-bottom: 16px; }
 .facts article { display: grid; gap: 10px; align-content: start; }
 .facts code { font-size: .92em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
 @media (max-width: 760px) { .facts { grid-template-columns: 1fr; } }
-.credits { margin-top: 80px; display: grid; gap: 10px; }
-.note { margin-top: 56px; max-width: 64ch; display: grid; gap: 16px; padding: 32px 0 0; border-top: 2px solid var(--ink); }
-.note p { font-size: var(--t-3); line-height: 1.55; }
-.note .sig { font: italic 500 var(--t-5)/1 var(--serif); color: var(--money-text); margin-top: 4px; }
-.note .btn { justify-self: start; }
