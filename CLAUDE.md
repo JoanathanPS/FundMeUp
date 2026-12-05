@@ -106,7 +106,7 @@ Resume-worthy pieces:
 - [x] Step 1: contracts (`packages/contracts`, 39 tests incl. 4 invariants, ~97% line
       coverage, CI in `.github/workflows/contracts.yml`, deploy script dry-run OK on anvil)
 - [x] Step 2: indexer + API (`apps/api`, 26 vitest tests on real anvil+Postgres, CI `api.yml`)
-- [ ] Step 3: web redesign
+- [x] Step 3: web redesign (`apps/web`, CI `web.yml`; design notes below)
 - [ ] Step 4: relayer + Base Sepolia deploy (needs PRIVATE_KEY via secure credential)
 - [ ] Step 5: README
 
@@ -147,3 +147,14 @@ Resume-worthy pieces:
 - Seed (`npm run seed -w @fundmeup/api`): 4 fictional demo students (Priya/IITM,
   Arjun/NIT Trichy, Fatima/UoH, Kavya/nursing) in different stages; sample PDFs in
   `scripts/demo-data.ts` (incl. a suspicious one).
+
+## Web notes (step 3 done)
+- `apps/web`: React 19 + Vite 8 + wagmi 3 + react-query; `npm run dev:web` (:5173, proxies /api to :8787).
+- Design system in `src/styles.css` (frontend-design skill): Indian fee-receipt / ledger vernacular.
+  Paper #f5f7f4, ink #16213d, money blue #2647d0, stamp violet #6e3bb0, rule #c8d4ec, margin red #c93d55.
+  Familjen Grotesk (display) + Public Sans (tabular nums). Signature element: milestone "jars"
+  (width = bps share, fill = funded, solid = released, striped top = held bonus) + violet stamp.
+  Avoid: all-caps eyebrows, middle-dot meta strings, arrows in buttons, card grids.
+- Verifier desk renders PDFs with pdf.js (`components/PdfPage.tsx`), not iframes (Android/headless blank).
+- Stats `totalReleased` mirrors contract `unlocked()` summed; `totalWithdrawn` is separate.
+- Screenshot helper: `/tmp/claude-0/shot.cjs <path> <name> <width> <full>` (recreate if container reset).
