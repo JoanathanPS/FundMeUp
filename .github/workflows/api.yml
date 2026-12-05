@@ -1,0 +1,35 @@
+name: api
+
+on:
+  push:
+    paths: ["apps/api/**", "packages/shared/**", "package-lock.json", ".github/workflows/api.yml"]
+  pull_request:
+    paths: ["apps/api/**", "packages/shared/**", "package-lock.json", ".github/workflows/api.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["54329:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.5.1
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck -w @fundmeup/api
+      - name: Integration tests (real anvil + Postgres)
+        run: npm test -w @fundmeup/api
+        env:
+          ANVIL_BIN: anvil

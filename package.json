@@ -1,26 +1,16 @@
 {
-  "name": "fundmeup-root",
+  "name": "fundmeup",
   "private": true,
-  "version": "1.0.0",
-  "description": "FundMeUp - Web3 Scholarship Platform",
-  "workspaces": [
-    "backend",
-    "frontend"
-  ],
+  "description": "FundMeUp: milestone escrow for student scholarships, on Base",
+  "workspaces": ["packages/shared", "apps/*"],
   "scripts": {
-    "dev:backend": "cd backend && npm run dev",
-    "dev:frontend": "cd frontend && npm run dev",
-    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\""
+    "abi": "node packages/shared/scripts/gen-abi.mjs",
+    "dev:api": "npm run dev -w @fundmeup/api",
+    "dev:web": "npm run dev -w @fundmeup/web",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
   },
-  "keywords": [
-    "scholarship",
-    "web3",
-    "blockchain"
-  ],
-  "author": "",
-  "license": "MIT",
-  "dependencies": {
-    "@google/generative-ai": "^0.1.3"
-  }
+  "engines": { "node": ">=20" },
+  "license": "MIT"
 }
-
