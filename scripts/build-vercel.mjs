@@ -4,7 +4,7 @@
 // Doing the bundling here (instead of letting Vercel compile apps/api) keeps the
 // workspace TypeScript imports and the function's contents fully under our control.
 import { execSync } from "node:child_process";
-import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
 
 const out = ".vercel/output";
@@ -24,6 +24,7 @@ await build({
   format: "esm",
   minify: true,
   legalComments: "none",
+  define: { __SCHEMA_SQL__: JSON.stringify(readFileSync("apps/api/src/db/schema.sql", "utf8")) },
   // Some CommonJS deps call require(); give the ESM bundle one.
   banner: { js: "import{createRequire as __cr}from'node:module';const require=__cr(import.meta.url);" },
   logLevel: "info",
@@ -31,7 +32,7 @@ await build({
 writeFileSync(`${fn}/package.json`, JSON.stringify({ type: "module" }));
 writeFileSync(
   `${fn}/.vc-config.json`,
-  JSON.stringify({ runtime: "nodejs22.x", handler: "index.mjs", launcherType: "Nodejs", shouldAddHelpers: false, maxDuration: 60 }, null, 2),
+  JSON.stringify({ runtime: "nodejs22.x", handler: "index.mjs", launcherType: "Nodejs", shouldAddHelpers: false, maxDuration: 300 }, null, 2),
 );
 
 writeFileSync(

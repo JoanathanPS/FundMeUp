@@ -12,12 +12,19 @@ import { feed, getScholarship, listScholarships, reviewDTO, scholarshipDonors, s
 import { reviewEnrolment, reviewProof } from "./ai/pipeline";
 import { checkQuota, demoDecide, demoDonate, demoSubmitProof, relayerStatus } from "./lib/relayer";
 import { syncIfStale, syncToHead } from "./indexer/sync";
+import { ensureSchema } from "./db/migrate";
+import { seedDemo } from "./lib/seed";
 
 type Vars = { Variables: { address: Address } };
 const app = new Hono<Vars>().basePath("/api");
 
 app.use("*", secureHeaders());
 app.use("*", cors({ origin: (o) => o, credentials: true }));
+// A fresh database (new Neon branch, new preview) sets itself up on first request.
+app.use("*", async (_c, next) => {
+  await ensureSchema();
+  await next();
+});
 
 /** Reads are fresh without a worker: kick an indexer pass (throttled) before answering. */
 const fresh = async () => {
@@ -256,6 +263,14 @@ app.post("/demo/decide", async (c) => {
 
 /** Called by Vercel Cron / an uptime pinger; also usable manually. */
 app.get("/cron/sync", async (c) => c.json({ applied: await syncToHead(20) }));
+
+/** One-off: create the demo students and scholarships on a fresh deployment. */
+app.post("/admin/seed", async (c) => {
+  if (!env.ADMIN_TOKEN || c.req.header("authorization") !== `Bearer ${env.ADMIN_TOKEN}`) return c.json({ error: "Not found" }, 404);
+  const log: string[] = [];
+  const ids = await seedDemo({ force: c.req.query("force") === "1", log: (l) => log.push(l) });
+  return c.json({ ids: ids.map(String), log });
+});
 
 app.onError((err, c) => {
   if (err instanceof HttpError) return c.json({ error: err.message }, err.status as 400);

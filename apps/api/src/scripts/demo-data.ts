@@ -17,7 +17,7 @@ export const DEMO_STUDENTS: (ScholarshipMetadata & { bps: number[]; goalEth: str
       { title: "Laptop and books", description: "A refurbished laptop and the core textbooks." },
     ],
     bps: [4000, 4000, 2000],
-    goalEth: "0.01",
+    goalEth: "0.004",
   },
   {
     studentName: "Arjun Mehta",
@@ -32,7 +32,7 @@ export const DEMO_STUDENTS: (ScholarshipMetadata & { bps: number[]; goalEth: str
       { title: "Hostel fees", description: "One year of hostel and mess charges." },
     ],
     bps: [6000, 4000],
-    goalEth: "0.006",
+    goalEth: "0.0024",
   },
   {
     studentName: "Fatima Sheikh",
@@ -48,7 +48,7 @@ export const DEMO_STUDENTS: (ScholarshipMetadata & { bps: number[]; goalEth: str
       { title: "Semester 4 fees", description: "Final semester and thesis submission." },
     ],
     bps: [3000, 3500, 3500],
-    goalEth: "0.008",
+    goalEth: "0.0032",
   },
   {
     studentName: "Kavya Nair",
@@ -63,7 +63,7 @@ export const DEMO_STUDENTS: (ScholarshipMetadata & { bps: number[]; goalEth: str
       { title: "Clinical rotation kit", description: "Uniforms, instruments and the rotation fee." },
     ],
     bps: [7000, 3000],
-    goalEth: "0.005",
+    goalEth: "0.002",
   },
 ];
 

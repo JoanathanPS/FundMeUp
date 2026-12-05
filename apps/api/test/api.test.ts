@@ -68,7 +68,7 @@ describe("api", () => {
     const donate = await req("/demo/donate", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ scholarshipId: Number(demoId), amount: "0.001" }),
+      body: JSON.stringify({ scholarshipId: Number(demoId), amount: "0.0004" }),
     });
     expect(donate.status).toBe(200);
     expect((await donate.json()).hash).toMatch(/^0x/);
@@ -89,7 +89,7 @@ describe("api", () => {
     expect(decide.status).toBe(200);
 
     const s = await (await req(`/scholarships/${demoId}`)).json();
-    expect(s.raised).toBe("1000000000000000");
+    expect(s.raised).toBe("400000000000000");
     expect(s.milestones[0].state).toBe("approved");
     expect(s.milestones[0].review.cid).toBeDefined();
     const feed = await (await req(`/feed?scholarship=${demoId}`)).json();
@@ -104,7 +104,7 @@ describe("api", () => {
     const res = await req("/demo/donate", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ scholarshipId: Number(realId), amount: "0.001" }),
+      body: JSON.stringify({ scholarshipId: Number(realId), amount: "0.0004" }),
     });
     expect(res.status).toBe(403);
   });

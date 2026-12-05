@@ -8,7 +8,7 @@ import { eth, money } from "../lib/format";
 import { useChainName, useDemoAction, useWalletTx } from "../lib/hooks";
 import { WalletButton } from "./WalletButton";
 
-const DEMO_AMOUNTS = ["0.0002", "0.0005", "0.001"];
+const DEMO_AMOUNTS = ["0.0001", "0.0002", "0.0004"];
 
 export function DonatePanel({ s, onDonated }: { s: ScholarshipDTO; onDonated?: () => void }) {
   const chainName = useChainName();

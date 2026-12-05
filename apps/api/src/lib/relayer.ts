@@ -15,7 +15,7 @@ import { syncToHead } from "../indexer/sync";
  *  - money released to demo students is swept back to the donor persona, so the
  *    demo keeps running on one faucet top-up
  */
-export const DEMO_AMOUNTS = ["0.0002", "0.0005", "0.001"] as const;
+export const DEMO_AMOUNTS = ["0.0001", "0.0002", "0.0004"] as const;
 
 function ipHash(c: Context) {
   const ip =
@@ -100,7 +100,7 @@ async function recycle(id: number, studentIndex: number) {
     w.writeContract({ ...contracts.fundMeUp, functionName: "withdraw", args: [BigInt(id)], account: student, chain: w.chain }),
   );
   const balance = await publicClient.getBalance({ address: student.address });
-  const reserve = parseEther("0.0003"); // keep gas money for future demo proofs
+  const reserve = parseEther("0.0001"); // keep gas money for future demo proofs
   if (balance > reserve) {
     const hash = await sendQueued(student, () =>
       walletFor(student).sendTransaction({ to: persona.donor().address, value: balance - reserve, account: student, chain: walletFor(student).chain }),
