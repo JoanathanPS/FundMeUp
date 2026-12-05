@@ -22,6 +22,41 @@ const TRACKED = new Set([
 
 const LOCK_KEY = 0x464d55; // pg advisory lock id ("FMU")
 
+const BASE_SEPOLIA = 84532;
+const rangeMax = env.LOG_RANGE_MAX ?? (env.CHAIN_ID === BASE_SEPOLIA ? 200n : env.LOG_CHUNK);
+
+/** Split [from, to] into windows of at most `size` blocks. */
+export function windows(from: bigint, to: bigint, size: bigint): [bigint, bigint][] {
+  if (size < 1n) throw new Error("window size must be positive");
+  const out: [bigint, bigint][] = [];
+  for (let a = from; a <= to; a += size) out.push([a, a + size - 1n < to ? a + size - 1n : to]);
+  return out;
+}
+
+/**
+ * eth_getLogs over [from, to], split into RPC-sized windows fetched with bounded
+ * concurrency. Results come back in block order; any failed window fails the whole
+ * range, so the caller's transaction rolls back and the cursor never skips blocks.
+ */
+async function getLogsRange(from: bigint, to: bigint) {
+  const parts = windows(from, to, rangeMax);
+  const results: Log[][] = new Array(parts.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < parts.length) {
+      const i = next++;
+      const [a, b] = parts[i]!;
+      results[i] = await publicClient.getLogs({
+        address: [contracts.fundMeUp.address, contracts.identity.address],
+        fromBlock: a,
+        toBlock: b,
+      });
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(env.LOG_CONCURRENCY, parts.length) }, worker));
+  return results.flat();
+}
+
 function decode(log: Log): Omit<DecodedEvent, "blockTime"> | null {
   const isFmu = log.address.toLowerCase() === contracts.fundMeUp.address.toLowerCase();
   try {
@@ -75,11 +110,7 @@ export async function syncOnce(opts: { wait?: boolean } = {}): Promise<SyncResul
     if (from > head) return { from, to: head, events: 0, head, caughtUp: true };
     const to = head - from + 1n > env.LOG_CHUNK ? from + env.LOG_CHUNK - 1n : head;
 
-    const logs = await publicClient.getLogs({
-      address: [contracts.fundMeUp.address, contracts.identity.address],
-      fromBlock: from,
-      toBlock: to,
-    });
+    const logs = await getLogsRange(from, to);
     const decoded = logs.map(decode).filter((e) => e !== null);
 
     // One timestamp lookup per distinct block (batched by the http transport).
@@ -135,7 +166,7 @@ export function syncIfStale(): Promise<unknown> {
   if (inflight) return inflight;
   if (Date.now() - lastSync < env.SYNC_INTERVAL_MS) return Promise.resolve();
   lastSync = Date.now();
-  inflight = syncToHead(5, false)
+  inflight = syncToHead(10, false)
     .catch((err) => console.error("[indexer]", err))
     .finally(() => (inflight = null));
   return inflight;

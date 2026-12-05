@@ -11,7 +11,16 @@ const schema = z.object({
   ANTHROPIC_API_KEY: z.string().optional(),
   PINATA_JWT: z.string().optional(),
   CONFIRMATIONS: z.coerce.number().default(0),
+  /** Blocks scanned per indexer pass (one DB transaction). */
   LOG_CHUNK: z.coerce.bigint().default(2000n),
+  /**
+   * Largest block range one eth_getLogs call may ask for. Public RPCs cap this
+   * (sepolia.base.org allows 200), so a pass is split into windows of this size.
+   * Defaults to 200 on Base Sepolia, otherwise unlimited (= LOG_CHUNK).
+   */
+  LOG_RANGE_MAX: z.coerce.bigint().optional(),
+  /** Parallel eth_getLogs windows per pass. */
+  LOG_CONCURRENCY: z.coerce.number().int().min(1).default(5),
   /** Read requests trigger an indexer pass at most this often (ms). */
   SYNC_INTERVAL_MS: z.coerce.number().default(4000),
   DEMO_ACTIONS_PER_HOUR: z.coerce.number().default(20),

@@ -114,9 +114,13 @@ Resume-worthy pieces:
 - [x] Work branch reset onto `main`
 - [x] Step 1: contracts (`packages/contracts`, 39 tests incl. 4 invariants, ~97% line
       coverage, CI in `.github/workflows/contracts.yml`, deploy script dry-run OK on anvil)
-- [x] Step 2: indexer + API (`apps/api`, 26 vitest tests on real anvil+Postgres, CI `api.yml`)
+- [x] Step 2: indexer + API (`apps/api`, 29 vitest tests on real anvil+Postgres, CI `api.yml`)
 - [x] Step 3: web redesign (`apps/web`, CI `web.yml`; design notes below)
-- [ ] Step 4: relayer + Base Sepolia deploy (needs PRIVATE_KEY via secure credential)
+- [x] Step 4: Base Sepolia deploy (block 67774019, Sourcify exact_match):
+      StudentIdentity 0xd5a12f4670c7D7817fA0505200A396b2a0BB3870,
+      FundMeUp 0xcAa57442E2281bcfcc59b22FD00EF2e977346260. Deployer = persona 0 (admin+verifier+relayer).
+      Verify cmd needs `[etherscan]` removed from foundry.toml temporarily + `--verifier sourcify`.
+      main fast-forwarded to the work branch -> fundmeup.joanathan.in serves the rebuild.
 - [x] Step 5: README (root README.md, docs/screenshots, docs/demo.gif)
 
 ## Contracts notes (step 1 done)

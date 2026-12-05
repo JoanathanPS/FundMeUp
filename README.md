@@ -55,7 +55,7 @@ flowchart LR
 | Suite | What it covers |
 |---|---|
 | `forge test` (39 tests) | Unit tests, fuzzing, a reentrancy attacker contract, and a handler-based invariant suite: the balance always equals deposits − payouts − refunds, escrow sums match, every claim stays covered, no student is paid more than was unlocked. The invariant suite found a real divide-by-zero bug before launch. |
-| `npm test -w @fundmeup/api` (26 tests) | Runs against a real anvil chain and real Postgres: SIWE and nonce replay, the full gasless demo loop, indexer replay equality, the AI risk rules. |
+| `npm test -w @fundmeup/api` (29 tests) | Runs against a real anvil chain and real Postgres: SIWE and nonce replay, the full gasless demo loop, indexer replay equality, the AI risk rules. |
 | CI | Three GitHub Actions workflows: contracts (fmt, build, test, gas snapshot, coverage), API (Postgres service + anvil), web (typecheck + build). |
 
 ## Run it locally
