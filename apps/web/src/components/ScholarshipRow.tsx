@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { ScholarshipDTO } from "@fundmeup/shared";
 import { eth, money } from "../lib/format";
-import { SlimBar } from "./Jars";
+import { SlimBar } from "./Milestones";
 
 const STATUS: Record<string, [string, string]> = {
   active: ["money", "Open"],

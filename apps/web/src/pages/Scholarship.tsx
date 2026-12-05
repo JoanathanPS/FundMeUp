@@ -6,7 +6,7 @@ import { fundMeUpAbi, type MilestoneDTO } from "@fundmeup/shared";
 import { api } from "../lib/api";
 import { dateShort, eth, money, pct, short } from "../lib/format";
 import { AddressLink, TxLink, useWalletTx } from "../lib/hooks";
-import { Jars } from "../components/Jars";
+import { Milestones } from "../components/Milestones";
 import { Ledger } from "../components/Ledger";
 import { DonatePanel } from "../components/DonatePanel";
 import { ProofPanel } from "../components/ProofPanel";
@@ -66,8 +66,8 @@ export default function Scholarship() {
         </div>
       </header>
 
-      <section className="s-jars sheet pad">
-        <Jars s={s} height={240} landing={landing} />
+      <section className="s-ms sheet pad">
+        <Milestones s={s} landing={landing} />
         <dl className="money-row">
           <div><dt>Raised</dt><dd>{eth(m.raised)} <small>of {eth(m.goal)} ETH</small></dd></div>
           <div><dt>Released to student</dt><dd className="money-blue">{eth(m.unlocked)} ETH</dd></div>
