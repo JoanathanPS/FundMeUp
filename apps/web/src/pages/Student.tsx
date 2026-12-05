@@ -7,7 +7,7 @@ import { fundMeUpAbi, type ScholarshipDTO } from "@fundmeup/shared";
 import { api } from "../lib/api";
 import { errorText, useChainName, useMe, useRefreshAll } from "../lib/hooks";
 import { useToast } from "../lib/toast";
-import { Jars } from "../components/Jars";
+import { Milestones } from "../components/Milestones";
 import { ScholarshipRow } from "../components/ScholarshipRow";
 import { WalletButton } from "../components/WalletButton";
 
@@ -173,7 +173,7 @@ function CreateForm() {
       </div>
       <fieldset className="ms-editor">
         <legend>Milestones <span className={total === 100 ? "faint" : "bad"}>{total}% of 100%</span></legend>
-        <Jars s={preview} height={70} labels={false} />
+        <Milestones s={preview} labels={false} />
         {ms.map((m, i) => (
           <div key={i} className="ms-line">
             <input className="input" aria-label={`Milestone ${i + 1} title`} value={m.title} onChange={(e) => setMs(ms.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} required />

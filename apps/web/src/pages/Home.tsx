@@ -6,8 +6,7 @@ import { api } from "../lib/api";
 import { eth } from "../lib/format";
 import { prefersReducedMotion, span, useScrollProgress } from "../lib/scroll";
 import { Cap } from "../components/Cap";
-import { Graduate } from "../components/Graduate";
-import { Jars } from "../components/Jars";
+import { Milestones } from "../components/Milestones";
 import { Ledger } from "../components/Ledger";
 import { ScholarshipRow } from "../components/ScholarshipRow";
 
@@ -35,7 +34,7 @@ export default function Home() {
           <li>
             <Link to={tryHref}>
               <strong>Donor</strong>
-              <span>Put test ETH into a student's escrow and watch the jars fill.</span>
+              <span>Put test ETH into a student's escrow and watch the escrow fill.</span>
             </Link>
           </li>
           <li>
@@ -96,7 +95,6 @@ function PosterHero({ tryHref }: { tryHref: string }) {
   const fund = useRef<HTMLSpanElement>(null);
   const me = useRef<HTMLSpanElement>(null);
   const up = useRef<HTMLSpanElement>(null);
-  const body = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const cue = useRef<HTMLParagraphElement>(null);
 
@@ -108,17 +106,22 @@ function PosterHero({ tryHref }: { tryHref: string }) {
       const apart = span(p, 0.06, 0.45);
       const pitch = span(p, 0.3, 0.6);
       if (cap.current) {
-        // up and slightly right on an arc, spinning, flipping end over end (scaleY = cos)
-        const y = -toss * 115 + Math.sin(toss * Math.PI) * -12;
-        const flip = Math.cos(toss * Math.PI * 3);
-        cap.current.style.transform = `translate(${toss * 14}vw, ${y}vh) rotate(${toss * -420}deg) scaleY(${0.35 + 0.65 * Math.abs(flip)})`;
+        // A frisbee, not a coin: the board stays level and spins flat (horizontal squash = spin
+        // about the vertical axis), banks a little into the curve, and shrinks as it sails off
+        // up and to the right. Every term is a smooth function of t, so there are no snaps.
+        const t = toss;
+        const x = 34 * t + 10 * Math.sin(t * Math.PI);
+        const y = -78 * Math.pow(t, 1.15) - 6 * Math.sin(t * Math.PI);
+        const spin = 0.7 + 0.3 * Math.cos(t * Math.PI * 5);
+        const bank = -10 * Math.sin(t * Math.PI) - 6 * t;
+        const scale = 1 - 0.55 * t;
+        cap.current.style.transform = `translate(${x}vw, ${y}vh) rotate(${bank}deg) scale(${scale * spin}, ${scale})`;
+        cap.current.style.opacity = String(1 - span(p, 0.42, 0.5));
       }
       const fade = String(1 - apart * 0.88);
       if (fund.current) (fund.current.style.transform = `translateX(${-apart * 26}vw)`), (fund.current.style.opacity = fade);
       if (up.current) (up.current.style.transform = `translateX(${apart * 26}vw)`), (up.current.style.opacity = fade);
       if (me.current) (me.current.style.transform = `translateY(${apart * 8}vh)`), (me.current.style.opacity = fade);
-      // he stays, but steps back so the pitch can be read over him
-      if (body.current) (body.current.style.opacity = String(1 - apart * 0.95)), (body.current.style.transform = `translateY(${apart * 10}%)`);
       if (cue.current) cue.current.style.opacity = String(1 - span(p, 0, 0.06));
       if (copy.current) {
         copy.current.style.opacity = String(pitch);
@@ -126,7 +129,7 @@ function PosterHero({ tryHref }: { tryHref: string }) {
         copy.current.style.pointerEvents = pitch > 0.5 ? "auto" : "none";
       }
     },
-    { pinned: true },
+    { pinned: true, smooth: 0.12 },
   );
 
   return (
@@ -137,7 +140,7 @@ function PosterHero({ tryHref }: { tryHref: string }) {
           <span className="p-fund" ref={fund}>FUND</span>
           <span className="p-me" ref={me}>ME</span>
           <span className="p-up" ref={up}><span>U</span><span>P</span></span>
-          <Graduate bodyRef={body} capRef={cap} />
+          <Cap className="p-cap" ref={cap} />
         </div>
         <p className="toss-cue" ref={cue}>Scroll to throw the cap</p>
 
@@ -150,7 +153,7 @@ function PosterHero({ tryHref }: { tryHref: string }) {
           </p>
           <div className="row" style={{ gap: 12, justifyContent: "center" }}>
             <Link className="btn money" to={tryHref}>Try it without a wallet</Link>
-            <Link className="btn ghost" to="/about">Look under the hood</Link>
+            <Link className="btn ghost" to="/about">Under the hood</Link>
           </div>
         </div>
       </div>
@@ -175,7 +178,7 @@ const STEPS = [
 
 /**
  * Three steps on the left, one real scholarship pinned on the right. Whichever step is
- * in the middle of the screen decides what the jars show: filled, proof in review, released.
+ * in the middle of the screen decides what the milestones show: filled, proof in review, released.
  */
 function GiftStory({ specimen }: { specimen?: ScholarshipDTO }) {
   const [step, setStep] = useState(-1);
@@ -227,10 +230,10 @@ function GiftStory({ specimen }: { specimen?: ScholarshipDTO }) {
                 </div>
                 <span className="small num">{eth(specimen.raised)} / {eth(specimen.goal)} ETH</span>
               </div>
-              <Jars s={shown} height={220} landing={step === 2 ? 0 : null} fillOverride={step < 0 ? 0 : undefined} />
+              <Milestones s={shown} landing={step === 2 ? 0 : null} fillOverride={step < 0 ? 0 : undefined} />
               <figcaption className="tiny faint">
                 {step < 1
-                  ? "Each jar is a milestone, sized by its share. Gold is money waiting in escrow."
+                  ? "Each segment is a milestone, sized by its share. Gold is money held in escrow."
                   : step === 1
                     ? "A receipt is in review. Nothing moves until a verifier decides."
                     : "Approved: that share is released to the student. The rest stays in escrow."}
@@ -256,10 +259,12 @@ function CapsOff({ tryHref }: { tryHref: string }) {
       const fall = span(p, 0.1, 0.9);
       // drops from above the fold, unspinning, with a small settle at the end
       const settle = Math.sin(span(p, 0.82, 1) * Math.PI) * 2.5;
-      cap.current.style.transform = `translateY(${(1 - fall) * -70 - settle}vh) rotate(${(1 - fall) * 300}deg)`;
+      // floats back down the way it left: spinning flat, slowing as it lands
+      const spin = 0.7 + 0.3 * Math.cos((1 - fall) * Math.PI * 4);
+      cap.current.style.transform = `translate(${(1 - fall) * 18}vw, ${(1 - fall) * -60 - settle}vh) rotate(${(1 - fall) * 12}deg) scale(${spin}, 1)`;
       cap.current.style.opacity = String(span(p, 0, 0.2));
     },
-    { endAt: 0.2 },
+    { endAt: 0.2, smooth: 0.12 },
   );
   return (
     <section className="caps-off" ref={section}>

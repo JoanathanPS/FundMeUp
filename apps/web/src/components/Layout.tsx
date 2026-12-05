@@ -11,7 +11,6 @@ const NAV = [
   ["/student", "I'm a student"],
   ["/verify", "Receipts, please"],
   ["/ledger", "Follow the money"],
-  ["/about", "Under the hood"],
 ] as const;
 
 export function Layout() {
