@@ -14,7 +14,7 @@ type Props = {
 /**
  * One jar per milestone. Width = the milestone's share of the goal, fill = how much of
  * the goal has been raised (escrow is pro rata, so every jar fills to the same level).
- * Approved jars turn solid ink-blue: that share is released to the student, with the
+ * Approved jars turn solid gold: that share is released to the student, with the
  * striped top being the 10% completion bonus held back until the end.
  */
 export function Jars({ s, height = 180, landing = null, labels = true, fillOverride }: Props) {
