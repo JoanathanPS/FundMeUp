@@ -1,4 +1,4 @@
-import type { ProofExtraction, ProofReviewDTO, ScholarshipMetadata } from "@fundmeup/shared";
+import type { ProofExtraction, ProofReviewDTO, RiskFlag, ScholarshipMetadata } from "@fundmeup/shared";
 import { sql } from "../db/client";
 import { putBlob, HttpError } from "../lib/storage";
 import { extract } from "./extract";
@@ -74,17 +74,26 @@ async function riskContext(s: ScholarshipCtx, milestone: number, cid: string, no
 
 /**
  * Reviews stored before per-rule checks existed have `checks = []`. Re-run the rules on
- * their stored extraction (dated at the review, so "future date" means what it meant then).
+ * their stored extraction, dated at the review so "future date" means what it meant then.
+ * Reuse is taken from the stored flags, not re-queried: a later submission of the same file
+ * makes the later proof the duplicate, never the original.
+ * The second condition repairs rows an earlier version of this backfill got wrong that way.
  */
 export async function backfillChecks() {
-  const rows = await sql<{ cid: string; scholarship_id: string; milestone: number; extraction: ProofExtraction; created_at: Date }[]>`
-    select cid, scholarship_id::text, milestone, extraction, created_at from proof_reviews where checks = '[]'::jsonb`;
+  const rows = await sql<{ cid: string; scholarship_id: string; milestone: number; extraction: ProofExtraction; flags: RiskFlag[]; created_at: Date }[]>`
+    select cid, scholarship_id::text, milestone, extraction, flags, created_at from proof_reviews
+    where checks = '[]'::jsonb
+       or (checks @> '[{"code":"DUPLICATE_DOCUMENT","status":"fail"}]'::jsonb
+           and not flags @> '[{"code":"DUPLICATE_DOCUMENT"}]'::jsonb)`;
   for (const r of rows) {
     const [s] = await sql<{ student: string; metadata: ScholarshipMetadata | null; created_at: Date }[]>`
       select student, metadata, created_at from scholarships where id = ${r.scholarship_id}`;
     if (!s) continue;
-    const risk = scoreRisk(r.extraction, await riskContext({ ...s, id: Number(r.scholarship_id) }, r.milestone, r.cid, r.created_at));
-    await sql`update proof_reviews set checks = ${sql.json(risk.checks as never)}
+    const ctx = await riskContext({ ...s, id: Number(r.scholarship_id) }, r.milestone, r.cid, r.created_at);
+    const dup = r.flags.find((f) => f.code === "DUPLICATE_DOCUMENT");
+    const { checks } = scoreRisk(r.extraction, { ...ctx, duplicateOf: [] });
+    if (dup) checks[0] = { code: "DUPLICATE_DOCUMENT", label: "File not used before", status: "fail", detail: dup.message };
+    await sql`update proof_reviews set checks = ${sql.json(checks as never)}
       where cid = ${r.cid} and scholarship_id = ${r.scholarship_id} and milestone = ${r.milestone}`;
   }
   return rows.length;
