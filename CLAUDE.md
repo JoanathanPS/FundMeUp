@@ -34,7 +34,7 @@ polished look. It should read as "this person can build real systems".
 
 ## Target architecture (agreed plan)
 ```
-packages/contracts   Foundry: FundMeUp.sol (milestone escrow) + SoulboundNFT.sol
+packages/contracts   Foundry: FundMeUp.sol (milestone escrow) + StudentIdentity.sol (soulbound, ERC-5192)
 apps/api             Node + TypeScript: Sign-In with Ethereum, proofs, AI checks, demo relayer
 apps/indexer         contract events -> Postgres (Supabase) -> live impact feed
 apps/web             React + Vite + wagmi/viem: original pages, redesigned
@@ -103,4 +103,27 @@ Resume-worthy pieces:
 ## Status
 - [x] `v1-hackathon` branch created
 - [x] Work branch reset onto `main`
-- [ ] Step 1: contracts
+- [x] Step 1: contracts (`packages/contracts`, 39 tests incl. 4 invariants, ~97% line
+      coverage, CI in `.github/workflows/contracts.yml`, deploy script dry-run OK on anvil)
+- [ ] Step 2: indexer + API
+- [ ] Step 3: web redesign
+- [ ] Step 4: relayer + Base Sepolia deploy (needs PRIVATE_KEY via secure credential)
+- [ ] Step 5: README
+
+## Contracts notes (step 1 done)
+- Foundry binary in this container: `~/.foundry/bin` (install from GitHub release tarball
+  `foundry_stable_linux_amd64.tar.gz`; `forge install` not needed, libs are git submodules
+  pinned: OZ v5.1.0, forge-std v1.9.4). Clone with `--recurse-submodules`.
+- `FundMeUp.sol`: roles VERIFIER/PAUSER/ADMIN; `createScholarship(goal, deadline, bps[], uri)`
+  (student must hold active StudentIdentity), `fund`, `submitProof(id, uri)` (sequential
+  milestones, resubmit after reject), `approveMilestone(id, riskScore)`, `rejectMilestone`,
+  `withdraw` (pull), `cancel` (student/verifier), `cancelExpired` (anyone, after deadline+7d),
+  `refund` (pro-rata of raised - unlocked). 10% completion bonus held until last milestone.
+  Views: unlocked, claimable, refundableOf, escrowed, getScholarship, getMilestones.
+- Events for the indexer: ScholarshipCreated, Funded, ProofSubmitted, MilestoneApproved,
+  MilestoneRejected, ScholarshipCompleted, ScholarshipCancelled, Withdrawn, Refunded;
+  StudentIdentity: StudentVerified, VerificationRevoked, Locked.
+- v1 ImpactToken ERC20 dropped on purpose (gimmick). Old `backend/contracts` + Hardhat still
+  in the tree; remove when step 2 replaces `backend/`.
+- v1 bugs for README story: V3 didn't compile (typo `getUnique StudentsSupported`), no
+  refunds, anyone could create for any address, O(n^2) donor loop.
