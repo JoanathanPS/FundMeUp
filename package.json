@@ -2,7 +2,10 @@
   "name": "fundmeup",
   "private": true,
   "description": "FundMeUp: milestone escrow for student scholarships, on Base",
-  "workspaces": ["packages/shared", "apps/*"],
+  "workspaces": [
+    "packages/shared",
+    "apps/*"
+  ],
   "scripts": {
     "abi": "node packages/shared/scripts/gen-abi.mjs",
     "dev:api": "npm run dev -w @fundmeup/api",
@@ -11,6 +14,11 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "build": "npm run build --workspaces --if-present"
   },
-  "engines": { "node": ">=20" },
-  "license": "MIT"
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
 }
