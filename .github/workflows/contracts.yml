@@ -21,7 +21,7 @@ jobs:
           submodules: recursive
       - uses: foundry-rs/foundry-toolchain@v1
         with:
-          version: stable
+          version: v1.5.1 # pinned so gas snapshots are reproducible
       - name: Format
         run: forge fmt --check
       - name: Build
