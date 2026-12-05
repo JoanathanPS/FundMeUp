@@ -169,7 +169,11 @@ Resume-worthy pieces:
   Fonts: poster uses Horizon (FUND/UP), The Seasons (ME), Inter (tagline). Horizon + The Seasons are
   commercial (Canva-licensed, not web-embeddable), so web uses Archivo at font-stretch 125% (Horizon), Playfair
   Display upright (The Seasons), Inter for body/UI. Swap in real font files if the user buys web licenses.
-  Logo: gold mortarboard on ink tile + wordmark Fund<em>Me</em>Up. NOT YET APPROVED by the user (awaiting sign-off).
+  Logo: gold mortarboard only (no tile) + plain wordmark "FundMeUp" (Archivo 800, one colour). NOT YET APPROVED.
+  User rejected: stacked-UP wordmark, the jar/water + rubber-stamp milestone visual ("vibecoded"), the drawn
+  graduate figure. Milestones now = `components/Milestones.tsx` (segment track + timeline list).
+  Nav: Fund a student / I'm a student / Receipts, please / Follow the money (Under the hood = hero CTA + footer).
+  Hero cap = frisbee toss (flat spin via scaleX, bank, shrink); `useScrollProgress({smooth})` damps scroll.
   Home = pinned scroll story: poster hero (FUND / ME / U-P + SVG cap) -> cap thrown on scroll -> pitch; "How a gift
   travels" steps drive a live specimen's jars (fund/in review/released); bookend where the cap falls back down.
   Scroll engine is `src/lib/scroll.ts` (no animation library). Reduced motion = static poster.
