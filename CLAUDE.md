@@ -72,10 +72,19 @@ Resume-worthy pieces:
 - Live site https://fundmeup.joanathan.in still serves the original.
 
 ## Environment notes
-- **Vercel:** project `fundmeup`. An earlier session changed its Root
-  Directory from `frontend` to the repo root. The live site is fine, but the
-  next push to `main` breaks it unless the root is set to match the new
-  layout. Fix this when the restructure lands.
+- **Vercel:** project `fundmeup` (team_ymzqS4cOHCCTCeXdMpKqdFEc), root = repo root.
+  - fundmeup.joanathan.in = Production (main) = the rebuild. Built by `vercel.json` ->
+    `scripts/build-vercel.mjs` (Build Output API: static + one esbuild-bundled Node function).
+  - fundmeup.vercel.app = branch `v1-hackathon` (user wants v1 public there). v1 reads
+    VITE_SUPABASE_URL/ANON_KEY -> Supabase project ngssqooaxzaqobmowfrk ("BattleRoyale"; the
+    original v1 project jeehhuoiiekyfmbuklfd was deleted). v1 tables + its 4 sample scholarships
+    were created there by migration `fundmeup_v1_schema`. Vercel Authentication is OFF (so
+    vercel.app aliases are public).
+  - Rebuild env: DATABASE_URL (Neon integration), DEMO_MNEMONIC (throwaway testnet wallet,
+    sensitive; persona 0 = 0x907FA6c711e3336A3ae9Bdc538f31f28AE19D315 deployer/verifier/relayer),
+    CHAIN_ID/VITE_CHAIN_ID=84532, RPC_URL, SESSION_SECRET, ADMIN_TOKEN (POST /api/admin/seed),
+    APP_ENV=production. Don't set NODE_ENV in Vercel (npm ci would skip devDeps).
+  - Supabase free tier is full (2 projects), that's why the rebuild uses Neon.
 - Cloud session works: Foundry downloads from GitHub releases are reachable;
   npm works; Postgres 16 binaries are in /usr/lib/postgresql/16/bin.
 - Deploying contracts needs a funded Base Sepolia wallet key. Ask for it via
@@ -108,7 +117,7 @@ Resume-worthy pieces:
 - [x] Step 2: indexer + API (`apps/api`, 26 vitest tests on real anvil+Postgres, CI `api.yml`)
 - [x] Step 3: web redesign (`apps/web`, CI `web.yml`; design notes below)
 - [ ] Step 4: relayer + Base Sepolia deploy (needs PRIVATE_KEY via secure credential)
-- [ ] Step 5: README
+- [x] Step 5: README (root README.md, docs/screenshots, docs/demo.gif)
 
 ## Contracts notes (step 1 done)
 - Foundry binary in this container: `~/.foundry/bin` (install from GitHub release tarball
