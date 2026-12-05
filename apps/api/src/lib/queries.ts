@@ -6,6 +6,7 @@ import type {
   ScholarshipMetadata,
   StatsDTO,
 } from "@fundmeup/shared";
+import { BPS, COMPLETION_BONUS_BPS } from "@fundmeup/shared";
 import { sql } from "../db/client";
 import { fromUri } from "./cid";
 import { demoStudentAddresses } from "./chain";
@@ -191,13 +192,25 @@ export async function stats(headBlock: bigint): Promise<StatsDTO> {
       (select count(*) from students where active)::text as students,
       (select last_block::text from indexer_state where id = 1) as last_block`;
   const raised = BigInt(s!.raised);
-  const released = BigInt(s!.released);
+  const withdrawn = BigInt(s!.released);
   const refunded = BigInt(s!.refunded);
+  // Mirror FundMeUp.unlocked() per scholarship (integer division per row, like the contract).
+  const rows = await sql<{ raised: string; approved_bps: number; status: string }[]>`
+    select raised::text, approved_bps, status from scholarships`;
+  let unlocked = 0n;
+  for (const r of rows) {
+    const total = BigInt(r.raised);
+    if (r.status === "completed") { unlocked += total; continue; }
+    const entitled = (total * BigInt(r.approved_bps)) / BigInt(BPS);
+    unlocked += entitled - (entitled * BigInt(COMPLETION_BONUS_BPS)) / BigInt(BPS);
+  }
+  const released = unlocked > withdrawn ? unlocked : withdrawn;
   return {
     totalRaised: raised.toString(),
     totalReleased: released.toString(),
+    totalWithdrawn: withdrawn.toString(),
     totalRefunded: refunded.toString(),
-    escrowed: (raised - released - refunded).toString(),
+    escrowed: (raised - withdrawn - refunded).toString(),
     scholarships: Number(s!.n),
     donors: Number(s!.donors),
     milestonesApproved: Number(s!.approved),

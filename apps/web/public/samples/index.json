@@ -1,0 +1,22 @@
+[
+  {
+    "file": "fee-receipt-iit-madras.pdf",
+    "label": "IIT Madras fee receipt",
+    "hint": "Clean: matches Priya's institution and name"
+  },
+  {
+    "file": "hostel-receipt-nit-trichy.pdf",
+    "label": "NIT Trichy hostel receipt",
+    "hint": "Clean: matches Arjun"
+  },
+  {
+    "file": "marksheet-uoh.pdf",
+    "label": "University of Hyderabad marksheet",
+    "hint": "Clean: Fatima's semester results"
+  },
+  {
+    "file": "suspicious-receipt.pdf",
+    "label": "Suspicious receipt",
+    "hint": "Wrong institution, wrong name, future date"
+  }
+]

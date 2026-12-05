@@ -92,7 +92,9 @@ export type ProofReviewDTO = {
 
 export type StatsDTO = {
   totalRaised: string;
+  /** Unlocked for students by approved milestones (withdrawn or not). */
   totalReleased: string;
+  totalWithdrawn: string;
   totalRefunded: string;
   escrowed: string;
   scholarships: number;
