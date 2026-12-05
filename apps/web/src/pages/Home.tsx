@@ -6,6 +6,7 @@ import { api } from "../lib/api";
 import { eth } from "../lib/format";
 import { prefersReducedMotion, span, useScrollProgress } from "../lib/scroll";
 import { Cap } from "../components/Cap";
+import { Graduate } from "../components/Graduate";
 import { Jars } from "../components/Jars";
 import { Ledger } from "../components/Ledger";
 import { ScholarshipRow } from "../components/ScholarshipRow";
@@ -55,9 +56,9 @@ export default function Home() {
       <section className="wrap split">
         <div>
           <div className="row" style={{ alignItems: "baseline", marginBottom: 18 }}>
-            <h2>The ledger</h2>
+            <h2>Follow the money</h2>
             <span className="spacer" />
-            <Link to="/ledger" className="small">Full ledger</Link>
+            <Link to="/ledger" className="small">Every transaction</Link>
           </div>
           {stats.data && (
             <p className="muted" style={{ marginBottom: 18 }}>
@@ -95,7 +96,7 @@ function PosterHero({ tryHref }: { tryHref: string }) {
   const fund = useRef<HTMLSpanElement>(null);
   const me = useRef<HTMLSpanElement>(null);
   const up = useRef<HTMLSpanElement>(null);
-  const foot = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const cue = useRef<HTMLParagraphElement>(null);
 
@@ -116,7 +117,8 @@ function PosterHero({ tryHref }: { tryHref: string }) {
       if (fund.current) (fund.current.style.transform = `translateX(${-apart * 26}vw)`), (fund.current.style.opacity = fade);
       if (up.current) (up.current.style.transform = `translateX(${apart * 26}vw)`), (up.current.style.opacity = fade);
       if (me.current) (me.current.style.transform = `translateY(${apart * 8}vh)`), (me.current.style.opacity = fade);
-      if (foot.current) foot.current.style.opacity = String(1 - apart);
+      // he stays, but steps back so the pitch can be read over him
+      if (body.current) (body.current.style.opacity = String(1 - apart * 0.95)), (body.current.style.transform = `translateY(${apart * 10}%)`);
       if (cue.current) cue.current.style.opacity = String(1 - span(p, 0, 0.06));
       if (copy.current) {
         copy.current.style.opacity = String(pitch);
@@ -135,11 +137,7 @@ function PosterHero({ tryHref }: { tryHref: string }) {
           <span className="p-fund" ref={fund}>FUND</span>
           <span className="p-me" ref={me}>ME</span>
           <span className="p-up" ref={up}><span>U</span><span>P</span></span>
-          <Cap className="p-cap" ref={cap} />
-          <div className="p-foot" ref={foot}>
-            <span>ETH-powered transparent micro-scholarships</span>
-            <span>Presented by Team Slackly</span>
-          </div>
+          <Graduate bodyRef={body} capRef={cap} />
         </div>
         <p className="toss-cue" ref={cue}>Scroll to throw the cap</p>
 
@@ -152,7 +150,7 @@ function PosterHero({ tryHref }: { tryHref: string }) {
           </p>
           <div className="row" style={{ gap: 12, justifyContent: "center" }}>
             <Link className="btn money" to={tryHref}>Try it without a wallet</Link>
-            <Link className="btn ghost" to="/about">How it's built</Link>
+            <Link className="btn ghost" to="/about">Look under the hood</Link>
           </div>
         </div>
       </div>
