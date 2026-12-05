@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import type { ScholarshipDTO } from "@fundmeup/shared";
 import { api } from "../lib/api";
 import { eth } from "../lib/format";
+import { prefersReducedMotion, span, useScrollProgress } from "../lib/scroll";
+import { Cap } from "../components/Cap";
 import { Jars } from "../components/Jars";
 import { Ledger } from "../components/Ledger";
 import { ScholarshipRow } from "../components/ScholarshipRow";
@@ -12,81 +15,15 @@ export default function Home() {
   const feed = useQuery({ queryKey: ["feed", "home"], queryFn: () => api.feed({ limit: 8 }), refetchInterval: 6000 });
   const stats = useQuery({ queryKey: ["stats"], queryFn: api.stats, refetchInterval: 10000 });
 
-  // Hero specimen: a real scholarship with at least one released milestone.
+  // A real scholarship to tell the story with: one that already has a released milestone.
   const specimen =
     list.data?.find((s) => s.isDemo && s.status === "active" && s.approvedBps > 0) ?? list.data?.[0];
-
-  // One orchestrated moment: jars fill, then the stamp lands.
-  const [phase, setPhase] = useState<"empty" | "filled" | "stamped">("empty");
-  useEffect(() => {
-    if (!specimen) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return setPhase("stamped");
-    const a = setTimeout(() => setPhase("filled"), 250);
-    const b = setTimeout(() => setPhase("stamped"), 1500);
-    return () => (clearTimeout(a), clearTimeout(b));
-  }, [specimen?.id]);
-
-  const shown = specimen && {
-    ...specimen,
-    milestones: specimen.milestones.map((m) => (phase !== "stamped" && m.state === "approved" ? { ...m, state: "pending" as const } : m)),
-  };
-  const landing = phase === "stamped" ? (specimen?.milestones.findIndex((m) => m.state === "approved") ?? null) : null;
+  const tryHref = specimen ? `/s/${specimen.id}` : "/scholarships";
 
   return (
     <>
-      <section className="hero wrap">
-        <div className="hero-copy">
-          <h1>Money that moves only when the student does.</h1>
-          <p className="lede">
-            Donors fund a student's scholarship into an escrow contract. Each share is released only after the
-            student proves a milestone (a fee paid, a semester passed) and a verifier signs off. Every step is a
-            public transaction.
-          </p>
-          <div className="row" style={{ gap: 12 }}>
-            <Link className="btn money" to={specimen ? `/s/${specimen.id}` : "/scholarships"}>Try it without a wallet</Link>
-            <Link className="btn ghost" to="/about">How it's built</Link>
-          </div>
-        </div>
-
-        <figure className="specimen">
-          {shown ? (
-            <>
-              <div className="specimen-head">
-                <div>
-                  <strong>{specimen.metadata?.studentName}</strong>
-                  <span className="faint"> {specimen.metadata?.program}, {specimen.metadata?.institution}</span>
-                </div>
-                <span className="small num">{eth(specimen.raised)} / {eth(specimen.goal)} ETH</span>
-              </div>
-              <Jars s={shown} height={220} landing={landing} fillOverride={phase === "empty" ? 0 : undefined} />
-              <figcaption className="tiny faint">
-                Live from the contract. Each jar is a milestone, sized by its share. Blue means released to the student.
-              </figcaption>
-            </>
-          ) : (
-            <div className="skeleton" style={{ height: 300 }} />
-          )}
-        </figure>
-      </section>
-
-      <section className="wrap steps-sec">
-        <h2>How a gift travels</h2>
-        <ol className="steps">
-          <li>
-            <h3>Fund</h3>
-            <p>You pick a student and send money to the FundMeUp contract. It sits in escrow; nobody, including us, can move it on a whim.</p>
-          </li>
-          <li>
-            <h3>Prove</h3>
-            <p>The student uploads a fee receipt or marksheet. An AI check reads it and flags anything off: wrong college, wrong name, a reused file.</p>
-          </li>
-          <li>
-            <h3>Release</h3>
-            <p>A verifier approves, and the contract unlocks that milestone's share. If the student drops out, unreleased money goes back to donors.</p>
-          </li>
-        </ol>
-      </section>
+      <PosterHero tryHref={tryHref} />
+      <GiftStory specimen={specimen} />
 
       <section className="wrap roles">
         <div className="roles-intro">
@@ -95,7 +32,7 @@ export default function Home() {
         </div>
         <ul className="role-list">
           <li>
-            <Link to={specimen ? `/s/${specimen.id}` : "/scholarships"}>
+            <Link to={tryHref}>
               <strong>Donor</strong>
               <span>Put test ETH into a student's escrow and watch the jars fill.</span>
             </Link>
@@ -141,6 +78,205 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <CapsOff tryHref={tryHref} />
     </>
+  );
+}
+
+/**
+ * The poster, then the throw. The section is pinned for a little under two screens of
+ * scrolling: the cap flies up spinning, FUND / ME / UP drift apart, and the pitch
+ * settles into the space they leave.
+ */
+function PosterHero({ tryHref }: { tryHref: string }) {
+  const section = useRef<HTMLElement>(null);
+  const cap = useRef<SVGSVGElement>(null);
+  const fund = useRef<HTMLSpanElement>(null);
+  const me = useRef<HTMLSpanElement>(null);
+  const up = useRef<HTMLSpanElement>(null);
+  const foot = useRef<HTMLDivElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
+  const cue = useRef<HTMLParagraphElement>(null);
+
+  useScrollProgress(
+    section,
+    (p) => {
+      if (prefersReducedMotion()) return;
+      const toss = span(p, 0.02, 0.5);
+      const apart = span(p, 0.06, 0.45);
+      const pitch = span(p, 0.3, 0.6);
+      if (cap.current) {
+        // up and slightly right on an arc, spinning, flipping end over end (scaleY = cos)
+        const y = -toss * 115 + Math.sin(toss * Math.PI) * -12;
+        const flip = Math.cos(toss * Math.PI * 3);
+        cap.current.style.transform = `translate(${toss * 14}vw, ${y}vh) rotate(${toss * -420}deg) scaleY(${0.35 + 0.65 * Math.abs(flip)})`;
+      }
+      const fade = String(1 - apart * 0.88);
+      if (fund.current) (fund.current.style.transform = `translateX(${-apart * 26}vw)`), (fund.current.style.opacity = fade);
+      if (up.current) (up.current.style.transform = `translateX(${apart * 26}vw)`), (up.current.style.opacity = fade);
+      if (me.current) (me.current.style.transform = `translateY(${apart * 8}vh)`), (me.current.style.opacity = fade);
+      if (foot.current) foot.current.style.opacity = String(1 - apart);
+      if (cue.current) cue.current.style.opacity = String(1 - span(p, 0, 0.06));
+      if (copy.current) {
+        copy.current.style.opacity = String(pitch);
+        copy.current.style.transform = `translateY(${(1 - pitch) * 36}px)`;
+        copy.current.style.pointerEvents = pitch > 0.5 ? "auto" : "none";
+      }
+    },
+    { pinned: true },
+  );
+
+  return (
+    <section className="toss" ref={section}>
+      <div className="toss-stage">
+        <h1 className="sr">FundMeUp: money that moves only when the student does</h1>
+        <div className="poster" aria-hidden>
+          <span className="p-fund" ref={fund}>FUND</span>
+          <span className="p-me" ref={me}>ME</span>
+          <span className="p-up" ref={up}><span>U</span><span>P</span></span>
+          <Cap className="p-cap" ref={cap} />
+          <div className="p-foot" ref={foot}>
+            <span>ETH-powered transparent micro-scholarships</span>
+            <span>Presented by Team Slackly</span>
+          </div>
+        </div>
+        <p className="toss-cue" ref={cue}>Scroll to throw the cap</p>
+
+        <div className="toss-copy" ref={copy}>
+          <p className="toss-title">Money that moves only when the student does.</p>
+          <p className="lede">
+            Donors fund a student's scholarship into an escrow contract. Each share is released only after the student
+            proves a milestone (a fee paid, a semester passed) and a verifier signs off. Every step is a public
+            transaction.
+          </p>
+          <div className="row" style={{ gap: 12, justifyContent: "center" }}>
+            <Link className="btn money" to={tryHref}>Try it without a wallet</Link>
+            <Link className="btn ghost" to="/about">How it's built</Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const STEPS = [
+  {
+    title: "Fund",
+    body: "You pick a student and send money to the FundMeUp contract. It sits in escrow; nobody, including us, can move it on a whim.",
+  },
+  {
+    title: "Prove",
+    body: "The student uploads a fee receipt or marksheet. An AI check reads it and flags anything off: wrong college, wrong name, a reused file.",
+  },
+  {
+    title: "Release",
+    body: "A verifier approves, and the contract unlocks that milestone's share. If the student drops out, unreleased money goes back to donors.",
+  },
+] as const;
+
+/**
+ * Three steps on the left, one real scholarship pinned on the right. Whichever step is
+ * in the middle of the screen decides what the jars show: filled, proof in review, released.
+ */
+function GiftStory({ specimen }: { specimen?: ScholarshipDTO }) {
+  const [step, setStep] = useState(-1);
+  const items = useRef<(HTMLLIElement | null)[]>([]);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return setStep(2);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setStep(Number((e.target as HTMLElement).dataset.step));
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    items.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  const shown =
+    specimen &&
+    ({
+      ...specimen,
+      milestones: specimen.milestones.map((m, i) => ({
+        ...m,
+        state: i === 0 && step === 1 ? "submitted" : i === 0 && step >= 2 ? "approved" : "pending",
+      })),
+    } as ScholarshipDTO);
+
+  return (
+    <section className="wrap story-sec">
+      <div className="story-steps">
+        <h2>How a gift travels</h2>
+        <ol>
+          {STEPS.map((s, i) => (
+            <li key={s.title} data-step={i} ref={(el) => void (items.current[i] = el)} className={step === i ? "on" : ""}>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="story-pin">
+        <figure className="specimen">
+          {shown ? (
+            <>
+              <div className="specimen-head">
+                <div>
+                  <strong>{specimen.metadata?.studentName}</strong>
+                  <span className="faint"> {specimen.metadata?.program}, {specimen.metadata?.institution}</span>
+                </div>
+                <span className="small num">{eth(specimen.raised)} / {eth(specimen.goal)} ETH</span>
+              </div>
+              <Jars s={shown} height={220} landing={step === 2 ? 0 : null} fillOverride={step < 0 ? 0 : undefined} />
+              <figcaption className="tiny faint">
+                {step < 1
+                  ? "Each jar is a milestone, sized by its share. Gold is money waiting in escrow."
+                  : step === 1
+                    ? "A receipt is in review. Nothing moves until a verifier decides."
+                    : "Approved: that share is released to the student. The rest stays in escrow."}
+              </figcaption>
+            </>
+          ) : (
+            <div className="skeleton" style={{ height: 300 }} />
+          )}
+        </figure>
+      </div>
+    </section>
+  );
+}
+
+/** Bookend: when the last milestone clears, the cap comes back down. */
+function CapsOff({ tryHref }: { tryHref: string }) {
+  const section = useRef<HTMLElement>(null);
+  const cap = useRef<SVGSVGElement>(null);
+  useScrollProgress(
+    section,
+    (p) => {
+      if (!cap.current || prefersReducedMotion()) return;
+      const fall = span(p, 0.1, 0.9);
+      // drops from above the fold, unspinning, with a small settle at the end
+      const settle = Math.sin(span(p, 0.82, 1) * Math.PI) * 2.5;
+      cap.current.style.transform = `translateY(${(1 - fall) * -70 - settle}vh) rotate(${(1 - fall) * 300}deg)`;
+      cap.current.style.opacity = String(span(p, 0, 0.2));
+    },
+    { endAt: 0.2 },
+  );
+  return (
+    <section className="caps-off" ref={section}>
+      <div className="wrap">
+        <Cap className="caps-off-cap" ref={cap} />
+        <h2>The last milestone brings the cap down.</h2>
+        <p className="muted">
+          When the final proof is approved, the 10% completion bonus held back from every milestone is released and
+          the scholarship is complete. Pick a student and move their money one step closer.
+        </p>
+        <div className="row" style={{ gap: 12, justifyContent: "center" }}>
+          <Link className="btn money" to={tryHref}>Fund a student</Link>
+          <Link className="btn ghost" to="/scholarships">See all scholarships</Link>
+        </div>
+      </div>
+    </section>
   );
 }

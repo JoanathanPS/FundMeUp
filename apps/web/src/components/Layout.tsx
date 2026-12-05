@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useEffect } from "react";
-import { Logo } from "./Logo";
+import { Logo, Wordmark } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
 import { WalletButton } from "./WalletButton";
 import { useConfig } from "../lib/hooks";
 
@@ -37,15 +38,19 @@ export function Layout() {
       </div>
       <header className="topbar">
         <div className="wrap">
-          <Link to="/" className="brand"><Logo /> FundMeUp</Link>
-          <nav className={`nav ${open ? "open" : ""}`} aria-label="Main">
+          <Link to="/" className="brand"><Logo /><Wordmark /></Link>
+          <nav id="main-nav" className={`nav ${open ? "open" : ""}`} aria-label="Main">
             {NAV.map(([to, label]) => (
               <NavLink key={to} to={to}>{label}</NavLink>
             ))}
+            <div className="nav-wallet"><WalletButton /></div>
           </nav>
           <span className="spacer" />
-          <WalletButton />
-          <button className="btn ghost small menu-btn" aria-expanded={open} onClick={() => setOpen(!open)}>Menu</button>
+          <ThemeToggle />
+          <div className="bar-wallet"><WalletButton /></div>
+          <button className="btn ghost menu-btn" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>
+            {open ? "Close" : "Menu"}
+          </button>
         </div>
       </header>
       <main>
@@ -54,7 +59,7 @@ export function Layout() {
       <footer className="site">
         <div className="wrap">
           <div className="stack" style={{ ["--stack" as string]: "8px" }}>
-            <h4>FundMeUp</h4>
+            <h4><Wordmark /></h4>
             <p>Scholarships held in escrow and released one milestone at a time. First built at a hackathon by Team Slackly; rebuilt by Joanathan.</p>
           </div>
           <div>

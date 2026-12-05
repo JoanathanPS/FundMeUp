@@ -163,11 +163,17 @@ Resume-worthy pieces:
 
 ## Web notes (step 3 done)
 - `apps/web`: React 19 + Vite 8 + wagmi 3 + react-query; `npm run dev:web` (:5173, proxies /api to :8787).
-- Design system in `src/styles.css` (frontend-design skill): Indian fee-receipt / ledger vernacular.
-  Paper #f5f7f4, ink #16213d, money blue #2647d0, stamp violet #6e3bb0, rule #c8d4ec, margin red #c93d55.
-  Familjen Grotesk (display) + Public Sans (tabular nums). Signature element: milestone "jars"
-  (width = bps share, fill = funded, solid = released, striped top = held bonus) + violet stamp.
-  Avoid: all-caps eyebrows, middle-dot meta strings, arrows in buttons, card grids.
+- Design system v2 (from the Team Slackly Canva poster the user supplied; v1 "fee receipt / blue+violet" look is retired):
+  light: white #ffffff, ink #121110, poster gold #d9a84e (fills/buttons/big type), deep gold #8c6418 (small gold text);
+  dark: #0e0d0b, ink #f2ede3, gold #e0b25a. Theme toggle in topbar (data-theme on <html>, localStorage `fmu-theme`).
+  Fonts: League Spartan (FUND/UP + UI) and Playfair Display (the serif "ME", wordmark "Me", signatures).
+  Logo: gold mortarboard on ink tile + wordmark Fund<em>Me</em>Up. NOT YET APPROVED by the user (awaiting sign-off).
+  Home = pinned scroll story: poster hero (FUND / ME / U-P + SVG cap) -> cap thrown on scroll -> pitch; "How a gift
+  travels" steps drive a live specimen's jars (fund/in review/released); bookend where the cap falls back down.
+  Scroll engine is `src/lib/scroll.ts` (no animation library). Reduced motion = static poster.
+  User asked for antislop (github.com/miqdadbadjuber/anti-slop) and impeccable (github.com/pbakaus/impeccable)
+  skills; neither is installed, rules were read from clones and applied (no eyebrows, no side-stripe bars, no em
+  dashes, themed browser surfaces, 44px targets, both themes verified).
 - Verifier desk renders PDFs with pdf.js (`components/PdfPage.tsx`), not iframes (Android/headless blank).
 - Stats `totalReleased` mirrors contract `unlocked()` summed; `totalWithdrawn` is separate.
 - Screenshot helper: `/tmp/claude-0/shot.cjs <path> <name> <width> <full>` (recreate if container reset).
