@@ -172,7 +172,12 @@ Resume-worthy pieces:
   Logo: gold mortarboard only (no tile) + plain wordmark "FundMeUp" (Archivo 800, one colour). NOT YET APPROVED.
   User rejected: stacked-UP wordmark, the jar/water + rubber-stamp milestone visual ("vibecoded"), the drawn
   graduate figure. Milestones now = `components/Milestones.tsx` (segment track + timeline list).
-  Nav: Fund a student / I'm a student / Receipts, please / Follow the money (Under the hood = hero CTA + footer).
+  Logo + hero APPROVED by the user. Nav tabs must be 1-2 plain words: Students / Apply / Verify / Ledger (user hated
+  the playful names). "Under the hood" is NOT a page: it is the last section of Home (`components/UnderTheHood.tsx`,
+  id `under-the-hood`, author's note id `note`); /about redirects there; Layout scrolls to hash anchors.
+  Verifier evidence: `scoreRisk` returns `checks` (every rule, pass/fail/warn/skip + compared values), stored in
+  proof_reviews.checks; `backfillChecks()` runs in migrate (reuse taken from stored flags). User called the old
+  "Looks genuine" + score UI vibecoded: always show what was verified, never a bare verdict.
   Hero cap = frisbee toss (flat spin via scaleX, bank, shrink); `useScrollProgress({smooth})` damps scroll.
   Home = pinned scroll story: poster hero (FUND / ME / U-P + SVG cap) -> cap thrown on scroll -> pitch; "How a gift
   travels" steps drive a live specimen's jars (fund/in review/released); bookend where the cap falls back down.
