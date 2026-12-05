@@ -27,12 +27,14 @@ export function Layout() {
     <>
       <div className="network-note">
         <div className="wrap">
-          <span>
-            Running on {cfg?.chainId === 84532 ? "Base Sepolia testnet" : "a local test chain"}. Real transactions, test money.
+          <span className="note-text">
+            {cfg?.chainId === 84532 ? "Base Sepolia testnet" : "Local test chain"}: real transactions, test money.
           </span>
-          <span className="spacer" />
           {cfg?.explorer && (
-            <a href={`${cfg.explorer}/address/${cfg.fundMeUp}`} target="_blank" rel="noreferrer">Escrow contract on BaseScan</a>
+            <a href={`${cfg.explorer}/address/${cfg.fundMeUp}`} target="_blank" rel="noreferrer">
+              <span className="long">Escrow contract on BaseScan</span>
+              <span className="short">Contract</span>
+            </a>
           )}
         </div>
       </div>
