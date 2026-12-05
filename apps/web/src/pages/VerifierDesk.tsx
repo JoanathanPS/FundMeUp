@@ -17,7 +17,7 @@ export default function VerifierDesk() {
   return (
     <div className="wrap page">
       <header className="page-head">
-        <h1 className="page-title">Verifier desk</h1>
+        <h1 className="page-title">Receipts, please</h1>
         <p className="muted">
           Proofs waiting for a decision, with what the AI check found. Approving releases that milestone's share from escrow; sending it back lets the student try again.
           Demo proofs can be decided by anyone. Real ones need a wallet with the verifier role.

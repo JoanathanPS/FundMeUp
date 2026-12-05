@@ -8,11 +8,11 @@ export const Logo = () => (
   </svg>
 );
 
-/** The poster's type pairing in one line: heavy sans, high-contrast serif, heavy sans. */
+/** The poster's lettering in small: wide FUND, serif ME, and UP stacked the way the poster stacks it. */
 export const Wordmark = () => (
   <span className="wordmark" aria-label="FundMeUp">
-    <span>Fund</span>
-    <em>Me</em>
-    <span>Up</span>
+    <span>FUND</span>
+    <em>ME</em>
+    <span className="wm-up"><span>U</span><span>P</span></span>
   </span>
 );

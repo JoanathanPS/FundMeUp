@@ -111,7 +111,7 @@ export default function Scholarship() {
                       </details>
                     )}
                     {ms.state === "submitted" && (
-                      <p className="small"><Link to="/verify">Review this proof at the verifier desk</Link></p>
+                      <p className="small"><Link to="/verify">Review this proof</Link></p>
                     )}
                   </li>
                 );

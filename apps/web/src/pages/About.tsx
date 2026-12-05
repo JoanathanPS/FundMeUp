@@ -5,7 +5,7 @@ export default function About() {
   return (
     <div className="wrap page about">
       <header className="page-head">
-        <h1 className="page-title">How it's built</h1>
+        <h1 className="page-title">Under the hood</h1>
         <p className="muted">
           FundMeUp began as a weekend hackathon project. This version keeps the idea, the name and the pages, and
           rebuilds everything underneath: contracts, backend, indexer and interface.

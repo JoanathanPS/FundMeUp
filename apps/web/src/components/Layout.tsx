@@ -7,11 +7,11 @@ import { WalletButton } from "./WalletButton";
 import { useConfig } from "../lib/hooks";
 
 const NAV = [
-  ["/scholarships", "Scholarships"],
-  ["/student", "For students"],
-  ["/verify", "Verifier desk"],
-  ["/ledger", "Ledger"],
-  ["/about", "How it's built"],
+  ["/scholarships", "Fund a student"],
+  ["/student", "I'm a student"],
+  ["/verify", "Receipts, please"],
+  ["/ledger", "Follow the money"],
+  ["/about", "Under the hood"],
 ] as const;
 
 export function Layout() {
@@ -67,7 +67,7 @@ export function Layout() {
           <div>
             <h4>Project</h4>
             <ul>
-              <li><Link to="/about">How it's built</Link></li>
+              <li><Link to="/about">Under the hood</Link></li>
               <li><a href="https://github.com/JoanathanPS/FundMeUp" target="_blank" rel="noreferrer">Source on GitHub</a></li>
               <li><Link to="/about#note">Author's note</Link></li>
             </ul>
