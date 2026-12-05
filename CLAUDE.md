@@ -1,0 +1,106 @@
+# FundMeUp — working context for Claude Code sessions
+
+Read this first. It holds every decision made so far, so a fresh or compacted
+session can continue without re-asking.
+
+## What this project is
+FundMeUp: Web3 scholarship platform. Donors fund a student's scholarship into
+an on-chain escrow; money is released milestone by milestone after the student
+submits proof and a verifier approves it. Built at a hackathon by **Team
+Slackly** (author/lead: Joanathan Packia Singh). Teammates list it on their
+resumes, so the identity (name, Web3, milestone escrow, AI verification) stays.
+
+## Goal of the current work
+A **portfolio redo** for recruiters/HR, not a startup and not about money.
+Same idea, same name, same pages, but real engineering underneath and a
+polished look. It should read as "this person can build real systems".
+
+## Decisions (from the user — don't re-ask)
+- Keep Web3/blockchain. It is the project's identity.
+- Original code is preserved on branch **`v1-hackathon`** (= old `main`).
+- Work branch: `claude/awesome-tesla-9fd5wz`, based on `main`.
+- Branch `claude/app-restructure-product-vision-so6u0l` is an earlier rebuild
+  the user strongly dislikes ("it ruined it"). Leave it untouched; never build
+  on it or copy its design.
+- Rejected ideas (don't propose again): pivoting to CSR/B2B, a scholarship
+  finder/info site, anything that changes what the app is.
+- Credits in README: "Built by Team Slackly" + an About Me linking to
+  https://www.joanathan.in/ (the user's portfolio/résumé).
+- Add an **Author's Note** in the style of https://lorebook.joanathan.in/
+  (heading "THE AUTHOR'S NOTE", two short first-person paragraphs, signed
+  "Joanathan", then "Read my résumé →" linking to https://joanathan.in/).
+  It must say honestly that Web3 isn't really doable for this yet, and why he
+  built it anyway. Draft below; the user hasn't approved the wording yet.
+
+## Target architecture (agreed plan)
+```
+packages/contracts   Foundry: FundMeUp.sol (milestone escrow) + SoulboundNFT.sol
+apps/api             Node + TypeScript: Sign-In with Ethereum, proofs, AI checks, demo relayer
+apps/indexer         contract events -> Postgres (Supabase) -> live impact feed
+apps/web             React + Vite + wagmi/viem: original pages, redesigned
+```
+Resume-worthy pieces:
+1. Escrow contract deployed + verified on **Base Sepolia** (BaseScan link).
+2. Gasless demo: backend relayer sends real testnet txs so a recruiter can
+   click "Donate" with no wallet and watch it confirm on BaseScan.
+3. Event indexer into Postgres feeding dashboards and a live feed.
+4. AI proof pipeline: receipt -> IPFS -> extract institution/amount/date ->
+   risk score -> verifier queue (original had `backend/ai/ocrRisk.js`).
+5. SIWE auth with student/donor/verifier roles matching contract roles.
+6. Foundry fuzz + invariant tests (escrow = deposits - releases - refunds),
+   API tests, GitHub Actions CI with badge.
+
+## Build order
+1. Contracts (rewrite cleanly from `backend/contracts/FundMeUpV3.sol` and
+   `SoulboundNFT.sol`; drop MicroScholar/V2/NFT duplicates).
+2. Indexer + API.
+3. Web redesign: milestone timeline as the hero visual; remove gimmicks
+   (mouse glow, ETH price chart).
+4. Demo relayer + deployment.
+5. README: demo GIF, architecture diagram, how escrow works, Team Slackly,
+   About Me, Author's Note.
+
+## What the original (`main` / `v1-hackathon`) contains
+- `frontend/` Vite + React + wagmi + ethers + framer-motion + recharts.
+  Pages: Home, Apply, Donate, Student/Donor dashboards, SubmitProof,
+  StudentVerification, Impact, ImpactFeed, Leaderboard, MyDonations,
+  NFTClaim, Analytics, AIDemo, VerificationDemo.
+- `backend/` Express + Supabase, Hardhat, 5 contract versions, duplicated
+  routes (verification V1-V3) and services (aiService, aiServiceV2),
+  Twilio, Pinata (IPFS).
+- `api/chat.js` Vercel function (AI assistant).
+- Live site https://fundmeup.joanathan.in still serves the original.
+
+## Environment notes
+- **Vercel:** project `fundmeup`. An earlier session changed its Root
+  Directory from `frontend` to the repo root. The live site is fine, but the
+  next push to `main` breaks it unless the root is set to match the new
+  layout. Fix this when the restructure lands.
+- Cloud session works: Foundry downloads from GitHub releases are reachable;
+  npm works; Postgres 16 binaries are in /usr/lib/postgresql/16/bin.
+- Deploying contracts needs a funded Base Sepolia wallet key. Ask for it via
+  the secure credential flow, never in chat. Not needed until step 4.
+
+## Author's Note draft (not yet approved)
+> **THE AUTHOR'S NOTE**
+>
+> FundMeUp started at a hackathon with Team Slackly. The question was simple:
+> when you pay toward a student's education, why does the money vanish the
+> moment it leaves your account? We wanted a gift that moves only when the
+> student does (a fee paid, a semester passed), on a record nobody can
+> quietly edit.
+>
+> That's why it runs on a blockchain. Honestly, Web3 isn't ready for this
+> yet: most students don't have wallets, rupees aren't on-chain, and the
+> rules haven't caught up. So the money here is testnet money. But the escrow
+> logic is real, every release is public, and the contract does exactly what
+> it says. FundMeUp is my case for what education funding could look like
+> once the rails exist.
+>
+> Joanathan
+> Read my résumé → https://joanathan.in/
+
+## Status
+- [x] `v1-hackathon` branch created
+- [x] Work branch reset onto `main`
+- [ ] Step 1: contracts
