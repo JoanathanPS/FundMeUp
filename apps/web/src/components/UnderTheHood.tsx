@@ -2,7 +2,7 @@ import { useConfig, AddressLink } from "../lib/hooks";
 
 /**
  * The engineering story, as the last chapter of the home page rather than a page of its own:
- * architecture, the four things worth knowing, credits and the author's note.
+ * architecture, the four things worth knowing and credits. The author's note closes the page.
  */
 export function UnderTheHood() {
   const { data: cfg } = useConfig();
@@ -66,7 +66,14 @@ export function UnderTheHood() {
           on the <a href="https://github.com/JoanathanPS/FundMeUp/tree/v1-hackathon" target="_blank" rel="noreferrer">v1-hackathon branch</a>.
         </p>
       </section>
+    </section>
+  );
+}
 
+/** The last word on the page, after the cap has come back down. */
+export function AuthorNote() {
+  return (
+    <div className="wrap note-wrap">
       <section id="note" className="note" aria-labelledby="note-title">
         <h3 id="note-title" className="note-label">The author's note</h3>
         <p>
@@ -85,6 +92,6 @@ export function UnderTheHood() {
           <a href="https://www.joanathan.in/" target="_blank" rel="noreferrer">Read my résumé →</a>
         </div>
       </section>
-    </section>
+    </div>
   );
 }

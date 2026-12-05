@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from "react";
+import { wheelIsSmoothed } from "./smooth";
 
 export const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
 /** 0..1 over [a, b], eased (smoothstep). */
@@ -42,7 +43,7 @@ export function useScrollProgress(
     const tick = (now: number) => {
       raf = 0;
       const goal = target();
-      if (!smooth || shown < 0 || prefersReducedMotion()) shown = goal;
+      if (!smooth || shown < 0 || prefersReducedMotion() || wheelIsSmoothed()) shown = goal;
       else {
         const dt = Math.min(64, now - (last || now - 16.7));
         shown += (goal - shown) * (1 - Math.pow(1 - smooth, dt / 16.7));

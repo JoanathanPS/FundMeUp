@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { scrollToTop, smoothScroller, startSmoothScroll } from "../lib/smooth";
 import { Logo, Wordmark } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { WalletButton } from "./WalletButton";
@@ -17,10 +18,17 @@ export function Layout() {
   const [open, setOpen] = useState(false);
   const { pathname, hash } = useLocation();
   const { data: cfg } = useConfig();
+  const lastPath = useRef<string | null>(null);
+  useEffect(() => {
+    startSmoothScroll();
+  }, []);
   useEffect(() => {
     setOpen(false);
+    // same page (a footer link to a section of Home): glide there; new page: land on it directly
+    const glide = lastPath.current === pathname;
+    lastPath.current = pathname;
     if (!hash) {
-      window.scrollTo(0, 0);
+      scrollToTop();
       return;
     }
     // pages are lazy and data-driven, so the anchor may not exist yet: look for it for a couple of seconds
@@ -32,7 +40,16 @@ export function Layout() {
       const el = document.getElementById(decodeURIComponent(hash.slice(1)));
       if (el) {
         const want = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-        if (Math.abs(el.getBoundingClientRect().top - want) > 2) el.scrollIntoView({ block: "start" });
+        const lenis = smoothScroller();
+        const top = el.getBoundingClientRect().top;
+        if (lenis && glide && found === 0) {
+          lenis.scrollTo(window.scrollY + top - want, { duration: 1.2 });
+          return;
+        }
+        if (Math.abs(top - want) > 2) {
+          if (lenis) lenis.scrollTo(window.scrollY + top - want, { immediate: true, force: true });
+          else el.scrollIntoView({ block: "start" });
+        }
         if (found++ > 90) return;
       } else if (frames > 180) return;
       frames++;
