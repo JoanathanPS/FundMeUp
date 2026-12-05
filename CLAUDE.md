@@ -20,8 +20,8 @@ polished look. It should read as "this person can build real systems".
 - Original code is preserved on branch **`v1-hackathon`** (= old `main`).
 - Work branch: `claude/awesome-tesla-9fd5wz`, based on `main`.
 - Branch `claude/app-restructure-product-vision-so6u0l` is an earlier rebuild
-  the user strongly dislikes ("it ruined it"). Leave it untouched; never build
-  on it or copy its design.
+  the user strongly dislikes ("it ruined it"). Never build on it or copy its design;
+  the user asked for it to be deleted.
 - Rejected ideas (don't propose again): pivoting to CSR/B2B, a scholarship
   finder/info site, anything that changes what the app is.
 - Credits in README: "Built by Team Slackly" + an About Me linking to
@@ -121,7 +121,13 @@ Resume-worthy pieces:
       FundMeUp 0xcAa57442E2281bcfcc59b22FD00EF2e977346260. Deployer = persona 0 (admin+verifier+relayer).
       Verify cmd needs `[etherscan]` removed from foundry.toml temporarily + `--verifier sourcify`.
       main fast-forwarded to the work branch -> fundmeup.joanathan.in serves the rebuild.
-- [x] Step 5: README (root README.md, docs/screenshots, docs/demo.gif)
+- [x] Step 5: README (root README.md, docs/screenshots, docs/scroll.gif hero, docs/demo.gif live flow,
+      Live on Base Sepolia table with sample txs). Media are shot from the live site.
+- Smooth scroll: Lenis 1.3.27 (`lib/smooth.ts`), started in Layout; scroll.ts skips its own damping when
+  wheel is eased. Home order ends: Under the hood -> CapsOff -> AuthorNote (#note).
+- Branches to keep: main, v1-hackathon, work branch. User asked to delete
+  claude/app-restructure-product-vision-so6u0l and vercel/install-vercel-web-analytics-hiyqic (proxy blocks
+  ref deletes from the session; user deletes on GitHub).
 
 ## Contracts notes (step 1 done)
 - Foundry binary in this container: `~/.foundry/bin` (install from GitHub release tarball

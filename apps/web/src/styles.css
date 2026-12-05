@@ -297,7 +297,7 @@ footer.site ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4p
 @keyframes ms-land { 0% { scale: .4; } 100% { scale: 1; } }
 .ms-body, .ms-amt { display: grid; gap: 2px; min-width: 0; font-size: var(--t-0); color: var(--ink-3); line-height: 1.35; }
 .ms-body strong, .ms-amt strong { font-size: var(--t-2); font-weight: 600; color: var(--ink); }
-.ms-body strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-body strong { overflow-wrap: anywhere; text-wrap: balance; }
 .ms-amt { text-align: right; }
 .approved .ms-body span { color: var(--money-text); font-weight: 600; }
 .submitted .ms-body span { color: var(--ink-2); font-weight: 600; }
