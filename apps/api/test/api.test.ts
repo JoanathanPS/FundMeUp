@@ -4,6 +4,7 @@ import { mnemonicToAccount } from "viem/accounts";
 import app from "../src/app";
 import { sql } from "../src/db/client";
 import { migrate } from "../src/db/migrate";
+import { backfillChecks } from "../src/ai/pipeline";
 import { syncToHead } from "../src/indexer/sync";
 import { SAMPLE_DOCS } from "../src/scripts/demo-data";
 import { createScholarship } from "./helpers";
@@ -96,6 +97,28 @@ describe("api", () => {
     expect(feed.map((e: { name: string }) => e.name)).toEqual(
       expect.arrayContaining(["ScholarshipCreated", "Funded", "ProofSubmitted", "MilestoneApproved"]),
     );
+  });
+
+  it("stores every check with the review, and backfills old reviews without blaming the original for a later copy", async () => {
+    const s = await (await req(`/scholarships/${demoId}`)).json();
+    const review = s.milestones[0].review;
+    expect(review.checks.length).toBeGreaterThanOrEqual(6);
+    // a legacy row (no checks), and a later submission of the very same file elsewhere
+    const other = Number(await createScholarship(4, "0.01", [10000]));
+    await syncToHead(100);
+    await sql`update proof_reviews set checks = '[]'::jsonb where cid = ${review.cid} and scholarship_id = ${Number(demoId)}`;
+    await sql`insert into proof_reviews (cid, scholarship_id, milestone, risk_score, recommendation, flags, extraction, extractor, created_at)
+      values (${review.cid}, ${other}, 7, 60, 'reject',
+              ${sql.json([{ code: "DUPLICATE_DOCUMENT", severity: "high", weight: 60, message: "reused" }] as never)},
+              ${sql.json(review.extraction as never)}, 'rules-v1', now() + interval '1 hour')`;
+    await backfillChecks();
+    const [orig] = await sql<{ checks: { code: string; status: string }[] }[]>`
+      select checks from proof_reviews where cid = ${review.cid} and scholarship_id = ${Number(demoId)}`;
+    const [copy] = await sql<{ checks: { code: string; status: string; detail: string }[] }[]>`
+      select checks from proof_reviews where cid = ${review.cid} and scholarship_id = ${other} and milestone = 7`;
+    expect(orig!.checks.find((c) => c.code === "DUPLICATE_DOCUMENT")!.status).toBe("pass");
+    expect(copy!.checks.find((c) => c.code === "DUPLICATE_DOCUMENT")).toMatchObject({ status: "fail", detail: "reused" });
+    await sql`delete from proof_reviews where scholarship_id = ${other} and milestone = 7`;
   });
 
   it("refuses to drive non-demo scholarships without a wallet", async () => {
