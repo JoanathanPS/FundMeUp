@@ -1,4 +1,4 @@
-import type { ProofExtraction, RiskFlag } from "@fundmeup/shared";
+import type { ProofExtraction, RiskCheck, RiskFlag } from "@fundmeup/shared";
 
 export type RiskContext = {
   expectedInstitution: string | null;
@@ -48,66 +48,115 @@ const EXPECTED_TYPE: [RegExp, ProofExtraction["documentType"][]][] = [
   [/book|laptop|equipment|supplies/i, ["invoice", "fee_receipt"]],
 ];
 
+const pretty = (t: string) => t.replace(/_/g, " ");
+
 /**
- * Explainable risk score: each rule adds weight and a human-readable flag the verifier
- * sees. 0 = nothing suspicious, 100 = almost certainly not valid proof. Deterministic,
- * so it is unit-testable and the same document always scores the same.
+ * Explainable risk score. Every rule runs and is reported as a check (pass, fail, warn or
+ * skip, with the values it compared), so the verifier sees what was verified, not only
+ * what went wrong. Failing rules add weight: 0 = nothing suspicious, 100 = almost
+ * certainly not valid proof. Deterministic, so it is unit-testable and the same
+ * document always scores the same.
  */
 export function scoreRisk(x: ProofExtraction, ctx: RiskContext) {
   const flags: RiskFlag[] = [];
+  const checks: RiskCheck[] = [];
+  const check = (code: string, label: string, status: RiskCheck["status"], detail: string) =>
+    checks.push({ code, label, status, detail });
   const add = (code: string, severity: RiskFlag["severity"], weight: number, message: string) =>
     flags.push({ code, severity, weight, message });
 
+  // 1. reuse: the CID is a hash of the bytes, so an identical file always has the same one
   if (ctx.duplicateOf.length) {
     const d = ctx.duplicateOf[0]!;
-    add("DUPLICATE_DOCUMENT", "high", 60,
-      `This exact file was already submitted for scholarship #${d.scholarshipId}, milestone ${d.milestone + 1}.`);
+    const msg = `This exact file was already submitted for scholarship #${d.scholarshipId}, milestone ${d.milestone + 1}.`;
+    add("DUPLICATE_DOCUMENT", "high", 60, msg);
+    check("DUPLICATE_DOCUMENT", "File not used before", "fail", msg);
+  } else {
+    check("DUPLICATE_DOCUMENT", "File not used before", "pass", "Its content hash (IPFS CID) matches no other proof on any scholarship.");
   }
 
-  if (x.confidence < 0.35) add("LOW_CONFIDENCE", "warn", 25, "Document is hard to read or incomplete.");
-  else if (x.confidence < 0.6) add("PARTIAL_READ", "info", 10, "Some fields could not be read.");
+  // 2. legibility
+  const conf = `${Math.round(x.confidence * 100)}% of the expected fields were read.`;
+  if (x.confidence < 0.35) {
+    add("LOW_CONFIDENCE", "warn", 25, "Document is hard to read or incomplete.");
+    check("LOW_CONFIDENCE", "Readable", "fail", `${conf} Hard to read or incomplete.`);
+  } else if (x.confidence < 0.6) {
+    add("PARTIAL_READ", "info", 10, "Some fields could not be read.");
+    check("PARTIAL_READ", "Readable", "warn", `${conf} Some fields are missing.`);
+  } else check("READABLE", "Readable", "pass", conf);
 
+  // 3. document type against what the milestone asks for
+  const expected = EXPECTED_TYPE.find(([re]) => re.test(ctx.milestoneTitle))?.[1];
   if (x.documentType === "other") {
     add("NOT_EDUCATION_DOC", "high", 30, "Doesn't look like a receipt, marksheet or enrolment letter.");
+    check("NOT_EDUCATION_DOC", "Right kind of document", "fail", "Not a fee receipt, marksheet, invoice or enrolment letter.");
+  } else if (expected && !expected.includes(x.documentType)) {
+    const msg = `A ${pretty(x.documentType)} doesn't usually prove "${ctx.milestoneTitle}".`;
+    add("TYPE_MISMATCH", "warn", 15, msg);
+    check("TYPE_MISMATCH", "Right kind of document", "warn", `${msg} Expected: ${expected.map(pretty).join(" or ")}.`);
   } else {
-    const expected = EXPECTED_TYPE.find(([re]) => re.test(ctx.milestoneTitle))?.[1];
-    if (expected && !expected.includes(x.documentType)) {
-      add("TYPE_MISMATCH", "warn", 15,
-        `A ${x.documentType.replace("_", " ")} doesn't usually prove "${ctx.milestoneTitle}".`);
-    }
+    check("DOCUMENT_TYPE", "Right kind of document", "pass",
+      expected ? `A ${pretty(x.documentType)}, which fits "${ctx.milestoneTitle}".` : `A ${pretty(x.documentType)}.`);
   }
 
-  if (ctx.expectedInstitution) {
-    if (!x.institution) add("NO_INSTITUTION", "warn", 10, "No institution name found on the document.");
-    else if (!institutionsMatch(x.institution, ctx.expectedInstitution)) {
-      add("INSTITUTION_MISMATCH", "high", 35,
-        `Document is from "${x.institution}", but the student is enrolled at "${ctx.expectedInstitution}".`);
-    }
-  }
-
-  if (ctx.expectedStudentName && x.studentName && !namesMatch(x.studentName, ctx.expectedStudentName)) {
-    add("NAME_MISMATCH", "high", 25,
-      `Name on document ("${x.studentName}") doesn't match the student ("${ctx.expectedStudentName}").`);
-  }
-
-  if (x.date) {
-    const d = new Date(x.date);
-    if (!Number.isNaN(d.getTime())) {
-      const day = 86_400_000;
-      if (d.getTime() > ctx.now.getTime() + 2 * day) add("FUTURE_DATE", "high", 30, `Document is dated in the future (${x.date}).`);
-      else if (d.getTime() < ctx.scholarshipCreatedAt.getTime() - 365 * day)
-        add("STALE_DATE", "warn", 15, `Document is dated ${x.date}, over a year before the scholarship opened.`);
-    }
+  // 4. institution against the enrolment credential
+  if (!ctx.expectedInstitution) {
+    check("INSTITUTION", "Institution matches enrolment", "skip", "No enrolment record to compare against.");
+  } else if (!x.institution) {
+    add("NO_INSTITUTION", "warn", 10, "No institution name found on the document.");
+    check("NO_INSTITUTION", "Institution matches enrolment", "warn", `No institution on the document. Enrolled at "${ctx.expectedInstitution}".`);
+  } else if (!institutionsMatch(x.institution, ctx.expectedInstitution)) {
+    const msg = `Document is from "${x.institution}", but the student is enrolled at "${ctx.expectedInstitution}".`;
+    add("INSTITUTION_MISMATCH", "high", 35, msg);
+    check("INSTITUTION_MISMATCH", "Institution matches enrolment", "fail", msg);
   } else {
+    check("INSTITUTION", "Institution matches enrolment", "pass",
+      `Document says "${x.institution}"; the on-chain enrolment credential says "${ctx.expectedInstitution}".`);
+  }
+
+  // 5. student name
+  if (!ctx.expectedStudentName || !x.studentName) {
+    check("NAME", "Name matches student", ctx.expectedStudentName ? "warn" : "skip",
+      ctx.expectedStudentName ? "No name found on the document." : "No student name to compare against.");
+  } else if (!namesMatch(x.studentName, ctx.expectedStudentName)) {
+    const msg = `Name on document ("${x.studentName}") doesn't match the student ("${ctx.expectedStudentName}").`;
+    add("NAME_MISMATCH", "high", 25, msg);
+    check("NAME_MISMATCH", "Name matches student", "fail", msg);
+  } else {
+    check("NAME", "Name matches student", "pass", `Document says "${x.studentName}"; the scholarship belongs to "${ctx.expectedStudentName}".`);
+  }
+
+  // 6. date: not in the future, not long before the scholarship existed
+  const d = x.date ? new Date(x.date) : null;
+  if (!d || Number.isNaN(d.getTime())) {
     add("NO_DATE", "info", 5, "No date found on the document.");
+    check("NO_DATE", "Date is plausible", "warn", "No date found on the document.");
+  } else {
+    const day = 86_400_000;
+    const opened = ctx.scholarshipCreatedAt.toISOString().slice(0, 10);
+    if (d.getTime() > ctx.now.getTime() + 2 * day) {
+      add("FUTURE_DATE", "high", 30, `Document is dated in the future (${x.date}).`);
+      check("FUTURE_DATE", "Date is plausible", "fail", `Dated ${x.date}, which is in the future.`);
+    } else if (d.getTime() < ctx.scholarshipCreatedAt.getTime() - 365 * day) {
+      add("STALE_DATE", "warn", 15, `Document is dated ${x.date}, over a year before the scholarship opened.`);
+      check("STALE_DATE", "Date is plausible", "warn", `Dated ${x.date}, over a year before the scholarship opened (${opened}).`);
+    } else {
+      check("DATE", "Date is plausible", "pass", `Dated ${x.date}: not in the future, and within a year of the scholarship opening (${opened}).`);
+    }
   }
 
-  if (x.documentType === "fee_receipt" && x.amount === null) {
+  // 7. amount on receipts
+  if (x.documentType !== "fee_receipt") {
+    check("AMOUNT", "Amount stated", "skip", "Only checked on fee receipts.");
+  } else if (x.amount === null) {
     add("NO_AMOUNT", "info", 8, "Receipt has no readable amount.");
+    check("NO_AMOUNT", "Amount stated", "warn", "Receipt has no readable amount.");
+  } else {
+    check("AMOUNT", "Amount stated", "pass", `${x.currency ?? ""} ${x.amount.toLocaleString("en-IN")} paid.`.trim());
   }
 
   const riskScore = Math.min(100, flags.reduce((s, f) => s + f.weight, 0));
   const recommendation: "approve" | "review" | "reject" =
     riskScore < 25 ? "approve" : riskScore < 60 ? "review" : "reject";
-  return { riskScore, recommendation, flags };
+  return { riskScore, recommendation, flags, checks };
 }

@@ -14,7 +14,7 @@ export default function LedgerPage() {
   return (
     <div className="wrap page">
       <header className="page-head">
-        <h1 className="page-title">Follow the money</h1>
+        <h1 className="page-title">Ledger</h1>
         <p className="muted">Every entry is a contract event, read from the chain by FundMeUp's indexer and written into Postgres. Click any voucher to check it on the block explorer.</p>
       </header>
 

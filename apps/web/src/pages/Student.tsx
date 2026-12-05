@@ -25,7 +25,7 @@ export default function Student() {
   return (
     <div className="wrap page">
       <header className="page-head">
-        <h1 className="page-title">Get your fees funded, one milestone at a time</h1>
+        <h1 className="page-title">Apply for a scholarship</h1>
         <p className="muted">
           Get your enrolment verified once, open a scholarship with the milestones that matter to you, and prove each one with a receipt or marksheet.
         </p>
@@ -37,7 +37,7 @@ export default function Student() {
           <p className="muted small">These students are fictional, but their scholarships are real contracts. Open one and submit a sample receipt; the AI check runs on it and the proof goes on-chain.</p>
           <div className="srows compact">
             {needsProof?.map((s) => <ScholarshipRow key={s.id} s={s} />)}
-            {needsProof && !needsProof.length && <p className="faint small" style={{ paddingTop: 16 }}>Every demo student has a proof in review. Decide on one under <Link to="/verify">Receipts, please</Link>.</p>}
+            {needsProof && !needsProof.length && <p className="faint small" style={{ paddingTop: 16 }}>Every demo student has a proof in review. Decide on one on the <Link to="/verify">Verify</Link> page.</p>}
           </div>
         </section>
 

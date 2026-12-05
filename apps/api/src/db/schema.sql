@@ -103,6 +103,7 @@ create table if not exists proof_reviews (
   created_at     timestamptz not null default now(),
   primary key (cid, scholarship_id, milestone)
 );
+alter table proof_reviews add column if not exists checks jsonb not null default '[]'::jsonb;
 
 -- Enrolment applications: a student uploads proof of enrolment, the AI checks it,
 -- a verifier mints the soulbound credential on-chain.

@@ -1,11 +1,15 @@
 import { useConfig, AddressLink } from "../lib/hooks";
 
-export default function About() {
+/**
+ * The engineering story, as the last chapter of the home page rather than a page of its own:
+ * architecture, the four things worth knowing, credits and the author's note.
+ */
+export function UnderTheHood() {
   const { data: cfg } = useConfig();
   return (
-    <div className="wrap page about">
+    <section id="under-the-hood" className="wrap about" aria-labelledby="uth-title">
       <header className="page-head">
-        <h1 className="page-title">Under the hood</h1>
+        <h2 id="uth-title" className="page-title">Under the hood</h2>
         <p className="muted">
           FundMeUp began as a weekend hackathon project. This version keeps the idea, the name and the pages, and
           rebuilds everything underneath: contracts, backend, indexer and interface.
@@ -49,7 +53,7 @@ export default function About() {
         </article>
         <article>
           <h3>AI that shows its work</h3>
-          <p>Uploaded receipts are stored by content hash, read by Claude into structured fields, then scored by plain rules: wrong institution, wrong name, future date, reused file. Each rule that fires is shown to the verifier with its weight. No black-box score.</p>
+          <p>Uploaded receipts are stored by content hash and read into structured fields (by Claude when an API key is set, otherwise a rule-based PDF parser). Then plain rules compare them with the record: the on-chain enrolment credential, the student's name, the date, and every file submitted before. The verifier sees each rule, passed or failed, with the values it compared. No black-box score.</p>
         </article>
       </section>
 
@@ -74,6 +78,6 @@ export default function About() {
         <p className="sig">Joanathan</p>
         <a className="btn ghost" href="https://www.joanathan.in/" target="_blank" rel="noreferrer">Read my résumé</a>
       </section>
-    </div>
+    </section>
   );
 }

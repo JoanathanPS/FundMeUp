@@ -7,20 +7,47 @@ import { WalletButton } from "./WalletButton";
 import { useConfig } from "../lib/hooks";
 
 const NAV = [
-  ["/scholarships", "Fund a student"],
-  ["/student", "I'm a student"],
-  ["/verify", "Receipts, please"],
-  ["/ledger", "Follow the money"],
+  ["/scholarships", "Students"],
+  ["/student", "Apply"],
+  ["/verify", "Verify"],
+  ["/ledger", "Ledger"],
 ] as const;
 
 export function Layout() {
   const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const { data: cfg } = useConfig();
   useEffect(() => {
     setOpen(false);
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    // pages are lazy and data-driven, so the anchor may not exist yet: look for it for a couple of seconds
+    // and content above it (lists, the live ledger) keeps loading, so keep it aligned until things settle
+    let frames = 0;
+    let found = 0;
+    let raf = 0;
+    const find = () => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el) {
+        const want = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+        if (Math.abs(el.getBoundingClientRect().top - want) > 2) el.scrollIntoView({ block: "start" });
+        if (found++ > 90) return;
+      } else if (frames > 180) return;
+      frames++;
+      raf = requestAnimationFrame(find);
+    };
+    const stop = () => cancelAnimationFrame(raf);
+    window.addEventListener("wheel", stop, { once: true, passive: true });
+    window.addEventListener("touchstart", stop, { once: true, passive: true });
+    find();
+    return () => {
+      stop();
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+    };
+  }, [pathname, hash]);
 
   return (
     <>
@@ -66,9 +93,9 @@ export function Layout() {
           <div>
             <h4>Project</h4>
             <ul>
-              <li><Link to="/about">Under the hood</Link></li>
+              <li><Link to="/#under-the-hood">Under the hood</Link></li>
               <li><a href="https://github.com/JoanathanPS/FundMeUp" target="_blank" rel="noreferrer">Source on GitHub</a></li>
-              <li><Link to="/about#note">Author's note</Link></li>
+              <li><Link to="/#note">Author's note</Link></li>
             </ul>
           </div>
           <div>

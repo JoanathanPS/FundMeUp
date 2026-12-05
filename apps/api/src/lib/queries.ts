@@ -48,6 +48,7 @@ type ReviewRow = {
   risk_score: number;
   recommendation: ProofReviewDTO["recommendation"];
   flags: ProofReviewDTO["flags"];
+  checks: ProofReviewDTO["checks"] | null;
   extraction: ProofReviewDTO["extraction"];
   extractor: string;
   created_at: Date;
@@ -63,6 +64,7 @@ export const reviewDTO = (r: ReviewRow): ProofReviewDTO => ({
   riskScore: r.risk_score,
   recommendation: r.recommendation,
   flags: r.flags,
+  checks: r.checks ?? [],
   extraction: r.extraction,
   extractor: r.extractor,
   mime: r.mime ?? "application/octet-stream",
