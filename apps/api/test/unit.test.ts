@@ -78,6 +78,19 @@ describe("risk engine", () => {
     expect(scoreRisk({ ...clean, institution: "X Academy", studentName: "Nobody Else", date: "2030-01-01", documentType: "other", confidence: 0.1 }, { ...ctx, duplicateOf: [{ scholarshipId: 1, milestone: 0 }] }).riskScore).toBe(100);
   });
 
+  it("reports every rule as a check, passes included, with the values compared", () => {
+    const r = scoreRisk(clean, ctx);
+    const ran = r.checks.filter((c) => c.status !== "skip");
+    expect(ran.length).toBeGreaterThanOrEqual(6);
+    expect(ran.every((c) => c.status === "pass")).toBe(true);
+    const inst = r.checks.find((c) => c.label === "Institution matches enrolment")!;
+    expect(inst.detail).toContain(ctx.expectedInstitution!);
+    const bad = scoreRisk({ ...clean, institution: "Sunrise Coaching Centre" }, ctx);
+    expect(bad.checks.find((c) => c.code === "INSTITUTION_MISMATCH")?.status).toBe("fail");
+    // one failing check per flag that carries weight
+    expect(bad.checks.filter((c) => c.status === "fail").length).toBe(bad.flags.filter((f) => f.severity === "high").length);
+  });
+
   it("checks the document type fits the milestone", () => {
     const r = scoreRisk({ ...clean, documentType: "id_card" }, ctx);
     expect(r.flags.map((f) => f.code)).toContain("TYPE_MISMATCH");

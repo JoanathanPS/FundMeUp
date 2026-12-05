@@ -9,6 +9,7 @@ import { Cap } from "../components/Cap";
 import { Milestones } from "../components/Milestones";
 import { Ledger } from "../components/Ledger";
 import { ScholarshipRow } from "../components/ScholarshipRow";
+import { UnderTheHood } from "../components/UnderTheHood";
 
 export default function Home() {
   const list = useQuery({ queryKey: ["scholarships"], queryFn: () => api.scholarships() });
@@ -55,9 +56,9 @@ export default function Home() {
       <section className="wrap split">
         <div>
           <div className="row" style={{ alignItems: "baseline", marginBottom: 18 }}>
-            <h2>Follow the money</h2>
+            <h2>Ledger</h2>
             <span className="spacer" />
-            <Link to="/ledger" className="small">Every transaction</Link>
+            <Link to="/ledger" className="small">Full ledger</Link>
           </div>
           {stats.data && (
             <p className="muted" style={{ marginBottom: 18 }}>
@@ -79,6 +80,7 @@ export default function Home() {
         </div>
       </section>
 
+      <UnderTheHood />
       <CapsOff tryHref={tryHref} />
     </>
   );
@@ -153,7 +155,7 @@ function PosterHero({ tryHref }: { tryHref: string }) {
           </p>
           <div className="row" style={{ gap: 12, justifyContent: "center" }}>
             <Link className="btn money" to={tryHref}>Try it without a wallet</Link>
-            <Link className="btn ghost" to="/about">Under the hood</Link>
+            <Link className="btn ghost" to="/#under-the-hood">Under the hood</Link>
           </div>
         </div>
       </div>

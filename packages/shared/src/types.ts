@@ -66,6 +66,14 @@ export type RiskFlag = {
   weight: number;
 };
 
+/** One rule the proof was checked against, pass or fail, with the values it compared. */
+export type RiskCheck = {
+  code: string;
+  label: string;
+  status: "pass" | "fail" | "warn" | "skip";
+  detail: string;
+};
+
 export type ProofExtraction = {
   documentType: string;
   institution: string | null;
@@ -84,6 +92,8 @@ export type ProofReviewDTO = {
   riskScore: number;
   recommendation: "approve" | "review" | "reject";
   flags: RiskFlag[];
+  /** Every rule, including the ones that passed. Empty only for reviews stored before checks existed. */
+  checks: RiskCheck[];
   extraction: ProofExtraction;
   extractor: string;
   mime: string;

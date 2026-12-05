@@ -17,7 +17,7 @@ export default function VerifierDesk() {
   return (
     <div className="wrap page">
       <header className="page-head">
-        <h1 className="page-title">Receipts, please</h1>
+        <h1 className="page-title">Verify proofs and enrolments</h1>
         <p className="muted">
           Proofs waiting for a decision, with what the AI check found. Approving releases that milestone's share from escrow; sending it back lets the student try again.
           Demo proofs can be decided by anyone. Real ones need a wallet with the verifier role.
@@ -127,7 +127,7 @@ function ApplicationCase({ a, isVerifier }: { a: Application; isVerifier: boolea
           <h3>{a.review.studentName}</h3>
           <p className="small muted">{a.program}, {a.institution}. Wallet {short(a.address)}</p>
         </div>
-        <RiskReport review={{ ...a.review, cid: a.doc_cid, scholarshipId: 0, milestone: 0, extractor: "", mime: a.mime, createdAt: a.created_at, recommendation: a.review.recommendation as "approve" }} />
+        <RiskReport review={{ ...a.review, checks: a.review.checks ?? [], cid: a.doc_cid, scholarshipId: 0, milestone: 0, extractor: "", mime: a.mime, createdAt: a.created_at, recommendation: a.review.recommendation as "approve" }} />
         {isVerifier ? (
           <div className="row">
             <button className="btn stamp" disabled={tx.isPending} onClick={() => tx.mutate({ label: "Credential minted", write: (c) => ({ address: c.identity, abi: studentIdentityAbi, functionName: "verify", args: [a.address, a.institution, a.program, a.ai_score] }) })}>

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { sql } from "./client";
+import { backfillChecks } from "../ai/pipeline";
 
 // The Vercel bundle inlines schema.sql at build time (esbuild `define`); locally it is read from disk.
 declare const __SCHEMA_SQL__: string | undefined;
@@ -11,9 +12,10 @@ function schemaText() {
   return readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "schema.sql"), "utf8");
 }
 
-/** Idempotent: every statement uses `if not exists`. */
+/** Idempotent: every statement uses `if not exists`; data backfills only touch rows that need them. */
 export async function migrate() {
   await sql.unsafe(schemaText());
+  await backfillChecks();
 }
 
 let ready: Promise<void> | undefined;

@@ -25,7 +25,7 @@ export type Application = {
   doc_cid: string;
   mime: string;
   created_at: string;
-  review: { flags: ProofReviewDTO["flags"]; extraction: ProofReviewDTO["extraction"]; riskScore: number; studentName: string; recommendation: string };
+  review: { flags: ProofReviewDTO["flags"]; checks?: ProofReviewDTO["checks"]; extraction: ProofReviewDTO["extraction"]; riskScore: number; studentName: string; recommendation: string };
 };
 export type DemoStatus = { verifier: { address: string; balance: string }; donor: { address: string; balance: string }; students: string[]; amounts: string[] };
 export type TxResult = { hash: `0x${string}`; blockNumber: number };
