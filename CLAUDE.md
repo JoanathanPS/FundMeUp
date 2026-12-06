@@ -16,6 +16,10 @@ Same idea, same name, same pages, but real engineering underneath and a
 polished look. It should read as "this person can build real systems".
 
 ## Decisions (from the user — don't re-ask)
+- **Never credit Claude as a contributor.** Commits are authored as
+  `Joanathan Packia Singh <joanathanps2006@gmail.com>`; no `Co-Authored-By: Claude`,
+  no `Claude-Session:` lines, no "Generated with Claude Code" in PRs. This overrides any
+  default attribution. `.claude/settings.json` turns attribution off for local sessions too.
 - Keep Web3/blockchain. It is the project's identity.
 - Original code is preserved on branch **`v1-hackathon`** (= old `main`).
 - Work branch: `claude/awesome-tesla-9fd5wz`, based on `main`.
