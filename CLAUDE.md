@@ -22,7 +22,9 @@ polished look. It should read as "this person can build real systems".
   default attribution. `.claude/settings.json` turns attribution off for local sessions too.
 - Keep Web3/blockchain. It is the project's identity.
 - Original code is preserved on branch **`v1-hackathon`** (= old `main`).
-- Push directly to `main` (user's instruction). No work branch; `claude/awesome-tesla-9fd5wz` was deleted.
+- Push directly to `main` (user's instruction). If a separate branch is ever needed, give it a short
+  descriptive kebab-case name (`readme-update`, `fix-verifier-checks`), never an auto-generated
+  `claude/<random-words>` name.
 - Branch `claude/app-restructure-product-vision-so6u0l` is an earlier rebuild
   the user strongly dislikes ("it ruined it"). Never build on it or copy its design;
   the user asked for it to be deleted.
