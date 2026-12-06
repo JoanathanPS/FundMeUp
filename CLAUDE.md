@@ -22,7 +22,7 @@ polished look. It should read as "this person can build real systems".
   default attribution. `.claude/settings.json` turns attribution off for local sessions too.
 - Keep Web3/blockchain. It is the project's identity.
 - Original code is preserved on branch **`v1-hackathon`** (= old `main`).
-- Work branch: `claude/awesome-tesla-9fd5wz`, based on `main`.
+- Push directly to `main` (user's instruction). No work branch; `claude/awesome-tesla-9fd5wz` was deleted.
 - Branch `claude/app-restructure-product-vision-so6u0l` is an earlier rebuild
   the user strongly dislikes ("it ruined it"). Never build on it or copy its design;
   the user asked for it to be deleted.
@@ -129,9 +129,9 @@ Resume-worthy pieces:
       Live on Base Sepolia table with sample txs). Media are shot from the live site.
 - Smooth scroll: Lenis 1.3.27 (`lib/smooth.ts`), started in Layout; scroll.ts skips its own damping when
   wheel is eased. Home order ends: Under the hood -> CapsOff -> AuthorNote (#note).
-- Branches to keep: main, v1-hackathon, work branch. User asked to delete
-  claude/app-restructure-product-vision-so6u0l and vercel/install-vercel-web-analytics-hiyqic (proxy blocks
-  ref deletes from the session; user deletes on GitHub).
+- Branches: only `main` and `v1-hackathon` exist (others deleted by the user). History was rewritten
+  to remove Claude as author/co-author.
+- `.github/workflows/*.yml` = GitHub Actions CI (contracts, api, web), feed the README badges. Keep them.
 
 ## Contracts notes (step 1 done)
 - Foundry binary in this container: `~/.foundry/bin` (install from GitHub release tarball
