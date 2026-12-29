@@ -2,3 +2,4 @@
 *.bat text eol=crlf
 *.sh text eol=lf
 
+supabase/migrations/20261229174700_baseline.sql -text
